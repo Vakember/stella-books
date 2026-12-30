@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="hu">
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Stella • Könyvespolc</title>
 <style>
 *{box-sizing:border-box}
@@ -93,18 +93,83 @@ nav{gap:0;justify-content:space-between;margin:18px 0}nav button{font-size:13px;
 dialog{padding:22px}.row button{font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+[hidden]{display:none!important}
+html:has(dialog[open]){overflow:hidden}
+dialog{overscroll-behavior:contain}
+button{touch-action:manipulation}
+.close{width:44px;height:44px;z-index:5}
+#find{display:flex;align-items:center;gap:8px;position:sticky;top:-1px;background:#201c34;z-index:2;padding:6px 0}
+#find input{margin:0;flex:1;padding:13px 10px}
+#find button{min-height:49px;padding:10px 13px}
+#find input::placeholder,dialog textarea::placeholder{color:#bab2c9}
+.hit{min-height:87px;gap:12px;padding:10px;animation:rise .25s}
+.hit .thumb{width:46px;height:67px;display:grid;place-items:center;position:relative;background:#423a60;color:var(--gold);border-radius:3px 6px 6px 3px;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%}
+.hit span{min-width:0;font-size:16px;line-height:1.28}
+.hit i{font-style:normal;font-size:13px;margin-top:5px}
+.hit strong{font-weight:550;font-size:13px;color:var(--gold)}
+#status{font-size:14px}
+#manual{font-size:14px;color:var(--muted);background:transparent}
+article{display:flex;flex-direction:column}
+article>button:last-child{margin-top:auto;min-height:46px}
+.cover{flex:none}
+.stars button{min-width:44px;min-height:52px}
+#feedback{text-align:center;color:var(--gold);min-height:24px}
+@media(max-width:620px){
+main,header{width:calc(100% - 32px)}
+header{height:calc(68px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);gap:6px}
+.logo{font-size:27px;gap:7px}.logo svg{width:32px}
+.actions button{min-height:44px;min-width:44px}
+#add{font-size:14px;padding-inline:12px}
+.hero{padding:80px 18px 18px}
+.hero small{font-size:10px}
+.hero h1{margin:6px 0 8px;font-size:40px}
+.hero p{font-size:14px}
+.search{margin-top:16px;padding:5px 5px 5px 14px}
+.search button{min-width:44px;min-height:44px}
+nav{position:sticky;top:0;background:#100f20f7;z-index:3;margin:10px 0 0}
+nav button{font-size:clamp(12px,3.55vw,15px);min-height:52px}
+.row{margin:14px 0 12px;gap:5px}
+.row button{min-height:44px;font-size:13px}
+.row h2{font-size:clamp(21px,6.1vw,27px)}
+#grid{gap:26px 16px}
+h3{font-size:18px;margin-top:13px;line-height:1.18}
+article p{margin-bottom:10px}
+article>button:last-child{background:#ffdaa012;border-color:#ffdaa044}
+footer{padding-bottom:calc(18px + env(safe-area-inset-bottom))}
+dialog{width:100%;max-width:none;max-height:92vh;max-height:min(92dvh,var(--available,92dvh));position:fixed;top:auto;bottom:var(--kb,0px);margin:0;border:0;border-top:1px solid #ffffff30;border-radius:25px 25px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));scroll-padding-top:122px}
+dialog[open]{animation:sheet .28s ease-out}
+dialog h2{font-size:25px;padding:6px 42px 6px 0;margin:0 0 8px;line-height:1.15}
+dialog .close{top:12px;right:12px;position:absolute;float:right;background:#37324b;border-radius:50%;font-size:26px;top:12px}
+dialog .full{min-height:49px}
+#find{clear:both;top:-16px;padding:10px 0}
+#status{margin:6px 0 14px}
+.stars{justify-content:space-evenly;margin:10px 0 0}
+.stars button{width:19%;font-size:40px}
+#toast{bottom:calc(20px + env(safe-area-inset-bottom));text-align:center}
+@keyframes sheet{from{transform:translateY(40%);opacity:0}}
+}
+@media(max-width:370px){
+main,header{width:calc(100% - 24px)}
+.logo svg{display:none}
+#add{font-size:13px;padding:8px}
+.hit{gap:8px;padding:8px}
+.hit strong{font-size:12px}
+#find button{padding-inline:9px}
+}
+@media(hover:none){button:hover,.cover:hover{transform:none}button:active{transform:scale(.97)}}
 </style>
 <header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
-<div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Könyv hozzáadása</button></div></header>
+<div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Új könyv</button></div></header>
 <main>
 <section class="hero"><canvas></canvas><div class="veil"></div><div class="comet"></div>
 <small>✦ &nbsp; Olvasónapló</small>
 <h1>Szia, <em>Stella!</em></h1>
 <p id="summary">Melyik könyvvel kezdjük a polcodat?</p>
-<form class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="Könyvcím" placeholder="Írj be egy könyvcímet…" required maxlength="200"><button aria-label="Keresés"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></form></section>
+<form class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" enterkeyhint="search" aria-label="Könyvcím" placeholder="Cím, szerző vagy ISBN" required maxlength="200"><button aria-label="Keresés"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></form></section>
 <nav></nav><div class="row"><h2 id="heading"></h2><button class="bare" id="sort"></button></div><div id="grid"></div>
-<footer>Mentés ebben a böngészőben · Könyvadatok és borítók az Open Library és a Google Books kínálatából</footer>
-</main><dialog><button class="close bare" aria-label="Bezárás">×</button><div id="panel"></div></dialog><div id="toast" hidden role="status"></div>
+<footer>Mentés ebben a böngészőben · Könyvadatok és borítók az Open Library, a Google Books, az Apple Books és a Bookline kínálatából</footer>
+</main><dialog aria-labelledby="dialogTitle"><button class="close bare" aria-label="Bezárás">×</button><div id="panel"></div></dialog><div id="toast" hidden role="status"></div>
 <script>
 const $=q=>document.querySelector(q), hero=$('.hero'),canvas=$('canvas'),ctx=canvas.getContext('2d')
 function landscape(){
@@ -156,18 +221,31 @@ const ideas=[
 let books=[],view=0,order=0,timer,request=0
 try{books=JSON.parse(localStorage.getItem(key)||'[]')}catch{alert('Nem elérhető a helyi tárhely.')}
 function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3200)}
+function adaptKeyboard(){
+ const v=window.visualViewport
+ if(!v)return
+ dialog.style.setProperty('--available',Math.max(160,v.height-8)+'px')
+ dialog.style.setProperty('--kb',Math.max(0,innerHeight-v.height-v.offsetTop)+'px')
+}
+window.visualViewport?.addEventListener('resize',adaptKeyboard)
+window.visualViewport?.addEventListener('scroll',adaptKeyboard)
 function show(title,html){
- request++;panel.innerHTML='<h2>'+escapeHTML(title)+'</h2>'+html
+ adaptKeyboard()
+ request++;panel.innerHTML='<h2 id="dialogTitle">'+escapeHTML(title)+'</h2>'+html
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
 $('.close').onclick=()=>dialog.close()
-dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+dialog.onclick=e=>{
+ if(e.target!==dialog)return
+ const r=dialog.getBoundingClientRect()
+ if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dialog.close()
+}
 function save(next,msg,tab=view){
  try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Sikertelen mentés. Ellenőrizd a böngésző tárhelyét.');return false}
- books=next;view=tab;dialog.close();render();toast(msg);return true
+ books=next;view=tab;dialog.close();render();toast(msg);if($('nav').getBoundingClientRect().top<0)$('nav').scrollIntoView();return true
 }
-function coverURL(url){return /^https:\/\/(covers\.openlibrary\.org|books\.google(?:usercontent)?\.com)\//.test(url)?escapeHTML(url):''}
+function coverURL(url){return /^https:\/\/(covers\.openlibrary\.org|books\.google(?:usercontent)?\.com|marvin\.bline\.hu|is[0-9]+(?:-ssl)?\.mzstatic\.com)\//.test(url)?escapeHTML(url):''}
 function image(b){let url=coverURL(b.cover);return url?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+url+'" onerror="this.remove()" onload="if(this.naturalWidth<5)this.remove()">':''}
 function cover(b,i){
  let color=['#334f80','#92435d','#c46b39','#226463','#434076','#774d38'][i%6]
@@ -199,14 +277,18 @@ function append(items){
  const seen=new Set(books.map(b=>norm(b.title))),fresh=[]
  for(let b of items){let name=norm(b.title);if(!name||seen.has(name))continue
  seen.add(name);fresh.push({...b,id:crypto.randomUUID(),rating:b.rating||0})}
- if(!fresh.length)return alert('Nincs új cím. A már meglévő könyveket megtartottuk.')
+ if(!fresh.length){
+ if($('#status')){$('#status').textContent='Ez a könyv már a polcodon van.';dialog.scrollTop=0}
+ else alert('A listán szereplő könyvek már a polcodon vannak.')
+ return
+}
  if(save([...fresh,...books],fresh.length+' könyv a polcra került',fresh.every(b=>!b.rating)?1:0)){query.value='';return fresh}
 }
 function rate(b){
  let score=b.rating
- show(b.title,'<p>Hány csillagot adnál ennek a könyvnek?</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button class="bare" aria-label="'+i+' csillag">★</button>').join('')+'</div><textarea maxlength="1600" placeholder="Mi maradt meg benned? (opcionális)">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
+ show(b.title,'<p>Hány csillagot adnál ennek a könyvnek?</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button class="bare" aria-label="'+i+' csillag">★</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><textarea maxlength="1600" placeholder="Mi maradt meg benned? (opcionális)">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
  const stars=[...document.querySelectorAll('.stars button')]
- function paint(n){stars.forEach((s,i)=>s.classList.toggle('lit',i<n));$('#commit').disabled=!score}
+ function paint(n){stars.forEach((s,i)=>s.classList.toggle('lit',i<n));$('#feedback').textContent=n?n+' / 5':'Válassz csillagot';$('#commit').disabled=!score}
  stars.forEach((s,i)=>{s.onclick=()=>{score=i+1;paint(score)};s.onmouseenter=()=>paint(i+1)})
  $('.stars').onmouseleave=()=>paint(score);paint(score)
  $('#commit').onclick=()=>{
@@ -226,47 +308,124 @@ function edit(b){
  if(b.rating)$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0}:x),'Visszakerült a listára',1)}
  $('#remove').onclick=()=>{if(confirm('Eltávolítod a könyvet az értékelésével együtt?'))save(books.filter(x=>x!==b),'Könyv eltávolítva')}
 }
-// Mindkét katalógus önállóan is használható.
-async function catalog(title,google){
- const q=encodeURIComponent(title)
- const url=google?'https://www.googleapis.com/books/v1/volumes?q=intitle:'+q+'&maxResults=8&printType=books':'https://openlibrary.org/search.json?title='+q+'&limit=8&fields=title,author_name,cover_i&lang=hu'
- let response=await fetch(url,{signal:AbortSignal.timeout(8500)})
- if(!response.ok)throw Error()
- let data=await response.json()
- return google?(data.items||[]).map(({volumeInfo:v})=>({title:v.title,author:v.authors?.join(', '),cover:v.imageLinks?.thumbnail?.replace('http:','https:')})):(data.docs||[]).map(v=>({title:v.title,author:v.author_name?.join(', '),cover:v.cover_i?'https://covers.openlibrary.org/b/id/'+v.cover_i+'-L.jpg?default=false':''}))
-}
-function lookup(title='',fallback,change=false){
- show(change?'Borító kiválasztása':'Könyv hozzáadása','<form id="find"><input required maxlength="200" aria-label="Cím keresése" placeholder="Könyv címe" value="'+escapeHTML(title)+'"><button class="primary full">Keresés</button></form><p id="status" role="status"></p><div id="results"></div><button id="manual" class="full">Hozzáadás a beírt címmel</button>')
- $('#manual').hidden=change
- $('#manual').style.display=change?'none':'flex'
- $('#manual').onclick=()=>{let t=$('#find input').value.trim();if(t)append([fallback&&fallback.title===t?fallback:{title:t}]);else $('#find input').focus()}
- $('#find').onsubmit=e=>{
- e.preventDefault();let term=$('#find input').value.trim();if(!term)return
- const token=++request;let count=0,done=0,failed=0
- $('#results').replaceChildren();$('#status').textContent='Borítókat keresek…'
- for(let google of [false,true])catalog(term,google).then(rows=>{
- if(token!==request)return
- rows.filter(b=>b.title&&(!change||b.cover)).sort((a,b)=>Number(!!b.cover)-Number(!!a.cover)).forEach(b=>{
- let el=document.createElement('button');el.className='hit';el.innerHTML=image(b)+'<span>'+escapeHTML(b.title)+'<i>'+escapeHTML(b.author)+'</i></span>＋'
- el.onclick=()=>change?save(books.map(x=>x===fallback?{...x,cover:b.cover,author:x.author||b.author}:x),'Borító cserélve'):append([b])
- $('#results').append(el);count++
- })
- }).catch(()=>failed++).finally(()=>{
- if(token!==request)return
- done++
- $('#status').textContent=count?'Válaszd ki a megfelelő kiadást.':done<2?'Borítókat keresek…':failed===2?'A katalógusok most nem érhetők el.':'Nincs találat erre a címre.'
- })
+// Rövid helyi katalógus a magyar kiadásokhoz és a korábban megtalált címekhez.
+const special=[{title:'Ez nem az én nevem',author:'Megan Lally',isbn:'9789636369835',cover:'https://marvin.bline.hu/product_images/980/1241377K.JPG'}]
+const clean=s=>norm(s).normalize('NFD').replace(/\p{M}/gu,'').replace(/[^a-z0-9]+/g,' ').trim()
+const isbnOf=s=>/^(?:97[89])?\d{9}[\dX]$/i.test(s.replace(/[\s-]/g,''))?s.replace(/[\s-]/g,'').toUpperCase():''
+function distance(a,b){
+ let last=Array.from({length:b.length+1},(_,i)=>i)
+ for(let i=1;i<=a.length;i++){
+ let row=[i]
+ for(let j=1;j<=b.length;j++)row.push(Math.min(last[j]+1,row[j-1]+1,last[j-1]+(a[i-1]!==b[j-1])))
+ last=row
  }
- if(title)$('#find').requestSubmit();else $('#find input').focus()
+ return last[b.length]
+}
+function rank(term,b){
+ const q=clean(term),t=clean(b.title),a=clean(b.author||'')
+ if(!q||!t)return 0
+ if(isbnOf(term))return b.isbn===isbnOf(term)?110:0
+ if(q===t)return 100
+ if(t.includes(q))return 85
+ if(q.length>=4&&Math.abs(q.length-t.length)<=3&&q.length<=200){
+ const d=distance(q,t)
+ if(d<=Math.min(3,Math.floor(q.length/4)))return 96-d
+ }
+ if(a.includes(q))return 70
+ const words=q.split(' ').filter(x=>x.length>1)
+ return words.length&&words.every(x=>(t+' '+a).includes(x))?65:0
+}
+function localHits(term){
+ return [...special,...books,...ideas].filter(b=>rank(term,b)).sort((a,b)=>rank(term,b)-rank(term,a)).map(({title,author,cover,isbn})=>({title,author,cover,isbn}))
+}
+async function catalog(title,source,signal){
+ const isbn=isbnOf(title),q=encodeURIComponent(isbn||title)
+ const urls=[
+ 'https://openlibrary.org/search.json?'+(isbn?'isbn=':'q=')+q+'&limit=10&fields=title,author_name,cover_i&lang=hu',
+ 'https://www.googleapis.com/books/v1/volumes?q='+(isbn?'isbn:':'')+q+'&maxResults=10&printType=books',
+ 'https://itunes.apple.com/search?country=hu&entity=ebook&limit=10&term='+q]
+ const controller=new AbortController(),cancel=()=>controller.abort(),timer=setTimeout(cancel,7500)
+ signal?.addEventListener('abort',cancel,{once:true})
+ try{
+ const response=await fetch(urls[source],{signal:controller.signal})
+ if(!response.ok)throw Error()
+ const data=await response.json()
+ if(source===2)return (data.results||[]).map(v=>({title:v.trackName,author:v.artistName,cover:v.artworkUrl100?.replace('100x100bb','500x500bb')}))
+ if(source===1)return (data.items||[]).map(({volumeInfo:v})=>({title:v.title,author:v.authors?.join(', '),cover:v.imageLinks?.thumbnail?.replace('http:','https:'),isbn:v.industryIdentifiers?.find(i=>i.type==='ISBN_13')?.identifier}))
+ return (data.docs||[]).map(v=>({title:v.title,author:v.author_name?.join(', '),cover:v.cover_i?'https://covers.openlibrary.org/b/id/'+v.cover_i+'-L.jpg?default=false':''}))
+ }finally{clearTimeout(timer);signal?.removeEventListener('abort',cancel)}
+}
+let searchSession
+dialog.addEventListener('close',()=>{searchSession?.abort();request++})
+function lookup(title='',fallback,change=false){
+ show(change?'Borító kiválasztása':'Könyv hozzáadása','<form id="find"><input type="search" enterkeyhint="search" autocomplete="off" required maxlength="200" aria-label="Cím keresése" placeholder="Cím, szerző vagy ISBN" value="'+escapeHTML(title)+'"><button class="primary">Keresés</button></form><p id="status" role="status"></p><div id="results"></div><button id="manual" class="full">Hozzáadás a beírt címmel</button>')
+ const field=$('#find input'),status=$('#status'),results=$('#results'),manual=$('#manual')
+ manual.hidden=change
+ manual.onclick=()=>{let t=field.value.trim();if(t)append([fallback&&fallback.title===t?fallback:{title:t}]);else field.focus()}
+ let delay
+ function search(submitted){
+ clearTimeout(delay)
+ searchSession?.abort()
+ const token=++request,term=field.value.trim(),isbn=isbnOf(term)
+ results.replaceChildren();manual.disabled=!term
+ if(!term){status.textContent='Kereshetsz cím, szerző vagy ISBN alapján.';return}
+ const session=searchSession=new AbortController()
+ const local=localHits(term),best=local[0],correct=best&&rank(term,best)>90&&rank(term,best)<100
+ const found=new Map()
+ function addRows(rows){
+ for(const b of rows){
+ if(!b.title||(change&&!coverURL(b.cover)))continue
+ const id=clean(b.title)+'|'+(coverURL(b.cover)||clean(b.author||''))
+ if(found.has(id))continue
+ found.set(id,b)
+ const el=document.createElement('button')
+ el.className='hit'
+ el.innerHTML='<div class="thumb">✦'+image(b)+'</div><span>'+escapeHTML(b.title)+'<i>'+escapeHTML(b.author||'Ismeretlen szerző')+'</i></span><strong>'+(change?'Kiválasztom':'＋ Polcra')+'</strong>'
+ el.onclick=()=>change?save(books.map(x=>x===fallback?{...x,cover:b.cover,author:x.author||b.author}:x),'Borító cserélve'):append([b])
+ results.append(el)
+ }
+ }
+ addRows(local)
+ const label=correct?'Erre gondoltál? '+best.title:change?'Koppints a kívánt borítóra.':'Válassz egy kiadást a polcodra.'
+ status.textContent=found.size?label:'Keresés…'
+ if(!submitted&&term.length<3){if(!found.size)status.textContent='Írj be legalább 3 karaktert.';return}
+ const lookupTerm=correct?best.title:term
+ async function run(){
+ if(token!==request)return
+ let failures=0
+ const call=async (q,i)=>{
+ try{
+ const rows=await catalog(q,i,session.signal)
+ if(token!==request)return
+ addRows(rows.filter(b=>b.title).sort((a,b)=>rank(term,b)-rank(term,a)||Number(!!b.cover)-Number(!!a.cover)))
+ if(found.size)status.textContent=label
+ }catch{failures++}
+ }
+ await Promise.all([0,1,2].map(i=>call(lookupTerm,i)))
+ if(token!==request||found.size)return
+ const short=term.split(/\s+/).filter(w=>w.length>2).sort((a,b)=>b.length-a.length).slice(0,3).join(' ')
+ if(!isbn&&short&&short!==term&&failures<3){
+ status.textContent='Keresés rövidebb címmel…'
+ await Promise.all([0,1].map(i=>call(short,i)))
+ }
+ if(token!==request||found.size)return
+ status.textContent=failures>=3?'A keresők nem érhetők el. Próbáld újra később.':'Nem találtam ilyen könyvet. Próbáld rövidebb címmel vagy a szerző nevével.'
+ }
+ if(submitted)run();else delay=setTimeout(run,620)
+ }
+ field.oninput=()=>search(false)
+ $('#find').onsubmit=e=>{e.preventDefault();field.blur();search(true)}
+ search(!!title);if(!title)field.focus()
 }
 $('#add').onclick=()=>lookup(query.value.trim())
-$('.search').onsubmit=e=>{e.preventDefault();lookup(query.value.trim())}
+$('.search').onsubmit=e=>{e.preventDefault();query.blur();lookup(query.value.trim())}
 async function fillCovers(items){
  for(let item of items){
  if(!books.some(b=>b.id===item.id&&!b.cover))continue
- let hit
- for(let google of [false,true]){
- try{hit=(await catalog(item.title,google)).find(x=>x.cover&&norm(x.title)===norm(item.title))}catch{}
+ let hit=localHits(item.title).find(b=>rank(item.title,b)>=93&&b.cover)
+ for(let google of [0,1,2]){
+ if(hit)break
+ try{hit=(await catalog(item.title,google)).find(x=>x.cover&&clean(x.title)===clean(item.title))}catch{}
  if(hit)break
  }
  if(hit){
