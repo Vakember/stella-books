@@ -158,6 +158,54 @@ main,header{width:calc(100% - 24px)}
 #find button{padding-inline:9px}
 }
 @media(hover:none){button:hover,.cover:hover{transform:none}button:active{transform:scale(.97)}}
+.scoreline{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);gap:4px;padding:4px 0}
+.scoreline:first-child{color:var(--gold);font-weight:600}
+.scoreline .stars{margin:0}
+.scoreline button{min-width:0;width:41px;min-height:44px;font-size:30px;padding:0}
+#criteria{margin:12px 0}
+#criteria+textarea{margin:0;resize:vertical}
+#commit{position:sticky;bottom:0;box-shadow:0 6px 12px #201c34}
+.details{color:var(--gold);font-size:18px;white-space:nowrap}
+.details span{color:var(--muted)}
+#grid.room{display:block}
+#sort.decorate{color:var(--gold);padding:10px 14px;border:1px solid #ffdaa04a;border-radius:20px}
+.shelfHint{margin:0 0 16px;font-size:14px}
+.case{border-radius:16px 16px 6px 6px;overflow:hidden;padding:0 10px 10px;background:linear-gradient(90deg,#492638,#a2654d 1%,#573039 4%,#573039 96%,#aa6d52 99%,#402236);box-shadow:0 15px 40px #04010b77}
+.case:before,.ledge:after{content:'';display:block;height:18px;background:repeating-linear-gradient(178deg,#ffe4a90a 0 1px,transparent 1px 5px),linear-gradient(#ecad72 0 12%,#975840 16%,#683639 75%,#432032 80%,#a15e43 86%,#54303b);box-shadow:0 5px 15px #100719aa;z-index:2}
+.case:before{margin:0 -10px}
+.ledge{position:relative;display:flex;align-items:flex-end;gap:3px;padding:20px 10px 18px;height:228px;background:radial-gradient(ellipse at bottom,#633c48,#352036 75%),#39233b;box-shadow:inset 0 20px 28px #10081c99,inset 0 -7px #b57351}
+.ledge:after{position:absolute;bottom:0;left:-10px;right:-10px}
+.volume,.ornament{position:relative;flex:none;padding:0;border:none;border-radius:4px;transition:transform .28s;animation:rise .36s backwards;align-self:flex-end}
+.volume{box-shadow:2px 3px 6px #160819aa,inset 1px 0 #ffefbf52;background:linear-gradient(90deg,#15031140,#fff3 16%,transparent 42%,#14052155),var(--cloth);color:#fff1cf}
+.volume:hover,.volume:focus-visible{background-color:var(--cloth);transform:translateY(-7px)}
+.volume:before,.volume:after{content:'';position:absolute;left:2px;right:2px;border-block:1px solid #ffe4a897;height:4px;top:8px}
+.volume:after{top:auto;bottom:8px}
+.volume span{writing-mode:vertical-rl;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-height:calc(100% - 44px);font:16px Georgia;letter-spacing:.3px}
+.volume.face{overflow:hidden;padding:10px}
+.face span{writing-mode:horizontal-tb;white-space:normal;overflow-wrap:anywhere;line-height:1.16}
+.face img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
+.ornament,.ornament:hover{background:none;min-height:54px}
+.ornament svg,.choice svg{width:100%;height:auto;overflow:visible;stroke:none;fill:initial;filter:drop-shadow(3px 5px 4px #18091d60)}
+.light{filter:drop-shadow(0 0 13px #ffae42) drop-shadow(0 0 30px #ffce58aa)}
+.flame{transform-origin:50% 40%;animation:flicker 1.6s ease-in-out infinite alternate}
+@keyframes flicker{to{transform:skewX(4deg) scaleY(.93);opacity:.8}}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.choice{flex-direction:column;justify-content:flex-end;gap:8px}
+.choice svg{width:70px;height:87px}
+#move{display:flex;gap:8px}
+#move button{flex:1}
+@media(max-width:620px){
+ nav{gap:0}nav button{font-size:clamp(12px,3.3vw,15px);letter-spacing:-.25px}
+ nav button b{padding:2px 4px;font-size:11px}
+ .scoreline{font-size:14px}.scoreline button{width:clamp(32px,10.5vw,43px);font-size:27px}
+ .ledge{height:198px;padding:14px 6px 18px}.case{padding-inline:7px}
+ .volume span{font-size:14px}
+ .shelfHint{font-size:13px}
+}
+@media(max-width:365px){nav button:first-child b{display:none}.scoreline{font-size:12px}}
+.ledge:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 16px 14px,#ffdf94 0 1.6px,#ffbe6350 2px,transparent 11px) 0 0/76px 100% repeat-x,radial-gradient(circle at 54px 21px,#ffdf94 0 1.6px,#ffbe6350 2px,transparent 10px) 0 0/76px 100% repeat-x}
+.ledge:empty{background:radial-gradient(ellipse at top,#573440,#291b2e);box-shadow:inset 0 0 38px #150b24,inset 0 -7px #b57351}
+@media(max-width:355px){.scoreline button{width:31px}}
 </style>
 <header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
 <div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Új könyv</button></div></header>
@@ -251,11 +299,111 @@ function cover(b,i){
  let color=['#334f80','#92435d','#c46b39','#226463','#434076','#774d38'][i%6]
  return '<button class="cover" aria-label="'+escapeHTML(b.title)+'" style="background:radial-gradient(ellipse at top,'+color+',#19152c)"><strong>'+escapeHTML(b.title)+'</strong><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32"/><path d="M50 0Q52 48 98 50Q52 52 50 100Q48 52 2 50Q48 48 50 0Z"/><ellipse cx="50" cy="50" rx="47" ry="15" transform="rotate(-35 50 50)"/></svg><span>'+escapeHTML(b.author)+'</span>'+image(b)+'</button>'
 }
+const decorations={
+ flowers:['Virágváza',82,'<path stroke="#81ac85" stroke-width="3" fill="none" d="M46 102Q12 50 22 37M50 95Q60 28 44 14M50 90Q78 62 78 37"/><path fill="#79ac88" d="M43 81Q10 80 6 55Q35 55 43 81M52 91Q78 55 97 64Q80 91 52 91M53 51Q60 21 74 14Q76 40 53 51"/>'+[[21,36,'#ffb1ad'],[45,17,'#ffe0ab'],[77,43,'#e38da3'],[46,56,'#fff0c7']].map(([x,y,c])=>'<g transform="translate('+x+' '+y+')">'+[0,60,120].map(a=>'<ellipse rx="6" ry="15" fill="'+c+'" transform="rotate('+a+')"/>').join('')+'<circle r="5" fill="#db853b"/></g>').join('')+'<path fill="#87b6bd" d="M33 78H67C60 100 89 108 70 138H30C11 108 40 100 33 78"/><path fill="#48808e" d="M58 78H67C60 100 89 108 70 138H49Q79 130 58 78"/><path fill="none" stroke="#ffe6aa" stroke-width="4" d="M32 79H68M27 130H73"/><path fill="#fff3c9" d="M46 99L51 110L60 114L51 117L46 128L42 117L33 114L42 110Z"/>'],
+ candle:['Gyertya',56,'<ellipse cx="50" cy="130" rx="49" ry="8" fill="#b78355"/><rect x="17" y="58" width="66" height="74" rx="8" fill="#f3bf85"/><path fill="#ffebba" d="M17 60H66V131H24Q17 131 17 121Z"/><ellipse cx="50" cy="60" rx="33" ry="8" fill="#fff1cd"/><path stroke="#502837" stroke-width="4" d="M50 60V40"/><g class="light"><path class="flame" fill="#ffa536" d="M52 1Q80 51 50 51Q24 49 52 1"/><path fill="#fffcc6" d="M49 22Q66 48 50 49Q35 48 49 22"/></g>'],
+ lamp:['Olvasólámpa',92,'<path fill="#c4874c" d="M46 50H54V121L81 132V138H19V132L46 121Z"/><path stroke="#ffe19f" stroke-width="3" d="M22 133H78M49 74V123M78 56V93"/><circle fill="#f6c784" cx="78" cy="94" r="4"/><circle fill="#daa25f" cx="50" cy="12" r="8"/><g class="light"><path fill="#f8b461" d="M21 13H79L98 69H2Z"/><path fill="#ffdd93" d="M33 13H67L81 69H19Z"/><path fill="#ffedbf" d="M45 13H55L61 69H39Z"/><ellipse cx="50" cy="69" rx="48" ry="6" fill="#fff4c9"/></g>'],
+ cat:['Alvó cica',90,'<path fill="#d88250" d="M8 128C5 66 84 54 94 109Q101 139 71 139H19Z"/><path fill="#f6b575" d="M7 111L7 80L26 94L43 92L55 80L59 110Q61 136 33 136Q2 139 7 111"/><path fill="none" stroke="#572e32" stroke-width="2.5" d="M14 112Q19 119 25 112M37 112Q43 119 48 112M30 119L32 121L34 119"/><path fill="none" stroke="#fcce92" stroke-linecap="round" stroke-width="11" d="M86 118Q91 138 43 132"/>']
+}
+const decorKey='stella.decor.v1'
+function validDecor(arr){
+ return Array.isArray(arr)?arr.filter(d=>d&&typeof d.type==='string'&&Object.hasOwn(decorations,d.type)&&Number.isSafeInteger(d.pos)&&d.pos>=0).map(d=>({type:d.type,pos:d.pos})):[]
+}
+function loadDecor(){try{return validDecor(JSON.parse(localStorage.getItem(decorKey)))}catch{return []}}
+let decor=loadDecor()
+function icon(type){return '<svg aria-hidden="true" viewBox="0 0 100 140">'+decorations[type][2]+'</svg>'}
+function putDecor(next){
+ try{localStorage.setItem(decorKey,JSON.stringify(next))}catch{alert('Nem sikerült elmenteni a díszeket.');return false}
+ decor=next;return true
+}
+function pieces(){
+ const items=books.filter(b=>b.rating).reverse().map(book=>({book}))
+ decor.forEach(d=>items.splice(Math.min(d.pos,items.length),0,{type:d.type}))
+ return items
+}
+function arrange(items){
+ if(!putDecor(items.flatMap((p,pos)=>p.type?[{type:p.type,pos}]:[])))return
+ dialog.close();drawRoom()
+}
+function chooseDecor(){
+ show('Díszek','<p>Válassz egy díszt, majd koppints rá a polcon, ha áthelyeznéd.</p><div class="options"></div>')
+ for(const [type,[label]] of Object.entries(decorations)){
+ const button=document.createElement('button');button.className='choice'
+ button.innerHTML=icon(type)+label
+ button.onclick=()=>{arrange([...pieces(),{type}]);$('.case').lastElementChild.scrollIntoView({block:'nearest'})}
+ $('.options').append(button)
+ }
+}
+function moveDecor(index){
+ const items=pieces()
+ show(decorations[items[index].type][0],'<p>A díszt egy hellyel balra vagy jobbra mozgathatod.</p><div id="move"><button>← Balra</button><button>Jobbra →</button></div><button id="take" class="full">Dísz levétele</button>')
+ $('#move').querySelectorAll('button').forEach((el,i)=>{
+ const to=index+(i?1:-1)
+ el.disabled=!items[to]
+ el.onclick=()=>{items.splice(to,0,items.splice(index,1)[0]);arrange(items);focusPiece(to)}
+ })
+ $('#take').onclick=()=>{items.splice(index,1);arrange(items)}
+}
+function focusPiece(i){const el=$('.case').querySelectorAll('button')[i];el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
+function flipBook(b,i){
+ const next=books.map(x=>x.id===b.id?{...x,front:!x.front}:x)
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Nem sikerült menteni a borító állását.');return}
+ books=next;drawRoom();focusPiece(i)
+}
+function drawRoom(){
+ const box=$('.case')
+ if(!box||view!==3)return
+ const compact=matchMedia('(max-width:620px)').matches
+ const room=box.clientWidth-(compact?26:40)
+ box.replaceChildren()
+ let row,left
+ function addRow(){row=document.createElement('div');row.className='ledge';box.append(row);left=room}
+ addRow()
+ const items=pieces()
+ const palette=['#285e67','#973e56','#745287','#bb6642','#385377','#67734c','#983f3d','#564075']
+ items.forEach(({type,book:b},i)=>{
+ const btn=document.createElement('button')
+ const hash=b?[...b.title].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7):0
+ const width=type?Math.round(decorations[type][1]*(compact?.88:1)):b.front?(compact?101:120):(compact?40:46)
+ if(width>left&&row.children.length)addRow()
+ left-=width+3;btn.style.width=width+'px'
+ if(type){
+ btn.className='ornament';btn.innerHTML=icon(type);btn.setAttribute('aria-label',decorations[type][0]+' mozgatása')
+ btn.onclick=()=>moveDecor(i)
+ }else{
+ btn.className='volume'+(b.front?' face':'')
+ btn.style.setProperty('--cloth',palette[hash%palette.length])
+ btn.style.height=((compact?154:180)-(b.front?0:hash%25))+'px'
+ btn.innerHTML='<span>'+escapeHTML(b.title)+'</span>'+(b.front?image(b):'')
+ btn.title=b.title+' · '+b.rating+' ★'
+ btn.setAttribute('aria-label',b.title+(b.front?' – Gerinc mutatása':' – Borító mutatása'))
+ btn.setAttribute('aria-pressed',String(!!b.front))
+ btn.onclick=()=>flipBook(b,i)
+ }
+ row.append(btn)
+ })
+ if(box.children.length===1)addRow()
+}
+let oldWidth=0
+new ResizeObserver(([entry])=>{
+ const w=entry.contentRect.width
+ if(w!==oldWidth){oldWidth=w;drawRoom()}
+}).observe($('#grid'))
+function showRoom(count){
+ $('#heading').textContent='Saját polcom'
+ $('#sort').textContent='＋ Díszek';$('#sort').onclick=chooseDecor
+ $('#grid').innerHTML='<p class="shelfHint">'+(count?'Koppints egy könyvre a fordításhoz vagy egy díszre a mozgatáshoz.':'Az értékelt könyveid itt sorakoznak majd. Addig is díszítsd fel a polcod!')+'</p><div class="case"></div>'
+ drawRoom()
+}
+
 function render(){
- let rated=books.filter(b=>b.rating),pending=books.filter(b=>!b.rating),list=[books,pending,rated][view].slice()
+ let rated=books.filter(b=>b.rating),pending=books.filter(b=>!b.rating),list=[books,pending,rated,rated][view].slice()
  $('#summary').textContent=books.length?pending.length+' könyv vár rád · '+rated.length+' értékelve'+(rated.length?' · '+(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toLocaleString('hu',{maximumFractionDigits:1})+' ★ átlag':''):'Melyik könyvvel kezdjük a polcodat?'
- $('nav').innerHTML=['Összes','Függőben','Értékelt'].map((t,i)=>'<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+' <b>'+[books,pending,rated][i].length+'</b></button>').join('')
+ $('nav').innerHTML=['Összes','Függőben','Értékelt','Polcom'].map((t,i)=>'<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+(i===3?'':' <b>'+[books,pending,rated][i].length+'</b>')+'</button>').join('')
  $('nav').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{view=i;render()})
+ $('#grid').classList.toggle('room',view===3)
+ $('#sort').classList.toggle('decorate',view===3)
+ if(view===3)return showRoom(rated.length)
  const suggest=!books.length&&!view
  $('#heading').textContent=suggest?'Könyvajánló':['Könyvespolcom','Függőben','Értékelt könyvek'][view]
  $('#sort').textContent=suggest?'Új ajánlók ↻':['↓ Legújabb','↓ Cím A–Z','↓ Értékelés'][order]
@@ -284,16 +432,50 @@ function append(items){
 }
  if(save([...fresh,...books],fresh.length+' könyv a polcra került',fresh.every(b=>!b.rating)?1:0)){query.value='';return fresh}
 }
+const criteria={overall:'Összbenyomás',story:'Történet',cast:'Szereplők',style:'Írásmód',pace:'Tempó',twist:'Csattanó',ending:'Befejezés'}
+function readScores(b){
+ const scores={overall:b.rating||0}
+ for(const k of Object.keys(criteria)){
+ const n=b.scores?.[k]
+ if(k!=='overall'&&Number.isInteger(n)&&n>=1&&n<=5)scores[k]=n
+ }
+ return scores
+}
+function breakdown(b){
+ const scores=readScores(b)
+ return b.rating?Object.entries(scores).map(([k,n])=>'<div class="scoreline">'+criteria[k]+'<div class="details">'+'★'.repeat(n)+'<span>'+'☆'.repeat(5-n)+'</span></div></div>').join(''):''
+}
 function rate(b){
- let score=b.rating
- show(b.title,'<p>Hány csillagot adnál ennek a könyvnek?</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button class="bare" aria-label="'+i+' csillag">★</button>').join('')+'</div><p id="feedback" aria-live="polite"></p><textarea maxlength="1600" placeholder="Mi maradt meg benned? (opcionális)">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
- const stars=[...document.querySelectorAll('.stars button')]
- function paint(n){stars.forEach((s,i)=>s.classList.toggle('lit',i<n));$('#feedback').textContent=n?n+' / 5':'Válassz csillagot';$('#commit').disabled=!score}
- stars.forEach((s,i)=>{s.onclick=()=>{score=i+1;paint(score)};s.onmouseenter=()=>paint(i+1)})
- $('.stars').onmouseleave=()=>paint(score);paint(score)
- $('#commit').onclick=()=>{
+ const scores=readScores(b)
+ show(b.title,'<p>Az összbenyomás lesz a könyv pontszáma. A többi választható, újabb koppintással törölhető.</p><div id="criteria"></div><textarea aria-label="Jegyzet" maxlength="1600" placeholder="Mi maradt meg benned?">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
+ const commit=$('#commit')
+ for(const [k,label] of Object.entries(criteria)){
+ const row=document.createElement('div')
+ row.className='scoreline'
+ row.innerHTML='<span>'+label+'</span><div class="stars" role="group" aria-label="'+label+'"></div>'
+ const group=row.lastChild
+ function paint(){
+ Array.from(group.children).forEach((el,i)=>{
+ el.classList.toggle('lit',i<scores[k])
+ el.setAttribute('aria-pressed',String(scores[k]===i+1))
+ })
+ commit.disabled=!scores.overall
+ }
+ for(let n=1;n<=5;n++){
+ const star=document.createElement('button')
+ star.className='bare';star.textContent='★'
+ star.setAttribute('aria-label',label+' '+n+' csillag')
+ star.onclick=()=>{scores[k]=k!=='overall'&&scores[k]===n?0:n;paint()}
+ group.append(star)
+ }
+ paint();$('#criteria').append(row)
+ }
+ commit.onclick=()=>{
+ const {overall:score,...parts}=scores
  if(!score)return
- if(save([{...b,rating:score,note:$('textarea').value},...books.filter(x=>x.id!==b.id)],'Értékelés elmentve ★',2)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ const updated={...books.find(x=>x.id===b.id),rating:score,scores:parts,note:$('textarea').value}
+ const next=b.rating?books.map(x=>x.id===b.id?updated:x):[updated,...books.filter(x=>x.id!==b.id)]
+ if(save(next,'Értékelés elmentve ★',view===3?3:2)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  for(let i=0;i<32;i++){
  const s=document.createElement('span');s.textContent='✦';s.style='position:fixed;left:50%;top:52%;pointer-events:none;color:#ffd693;font-size:23px';document.body.append(s)
  let angle=i*2.4,r=80+Math.random()*340
@@ -302,10 +484,16 @@ function rate(b){
  }
 }
 function edit(b){
- show(b.title,'<p>'+escapeHTML(b.author)+'</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(b.note)+'</p><button class="primary full" id="review">'+(b.rating?'Értékelés módosítása':'Kiolvastam')+'</button><button class="full" id="change">Borító keresése</button>'+(b.rating?'<button class="full" id="reset">Vissza a függőben lévők közé</button>':'')+'<button class="bare full" id="remove">Levétel a polcról</button>')
+ show(b.title,'<p>'+escapeHTML(b.author)+'</p>'+breakdown(b)+'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(b.note)+'</p><button class="primary full" id="review">'+(b.rating?'Értékelés módosítása':'Kiolvastam')+'</button><button class="full" id="change">Borító keresése</button>'+(b.rating?'<button class="full" id="reset">Vissza a függőben lévők közé</button>':'')+'<button class="bare full" id="remove">Levétel a polcról</button>')
+ if(b.rating){
+ const pose=document.createElement('button')
+ pose.className='full';pose.textContent=b.front?'Gerinc mutatása a polcon':'Borító mutatása a polcon'
+ pose.onclick=()=>save(books.map(x=>x.id===b.id?{...x,front:!x.front}:x),'Polc frissítve',3)
+ $('#review').after(pose)
+ }
  $('#review').onclick=()=>rate(b)
  $('#change').onclick=()=>lookup(b.title,b,true)
- if(b.rating)$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0}:x),'Visszakerült a listára',1)}
+ if(b.rating)$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0,scores:{}}:x),'Visszakerült a listára',1)}
  $('#remove').onclick=()=>{if(confirm('Eltávolítod a könyvet az értékelésével együtt?'))save(books.filter(x=>x!==b),'Könyv eltávolítva')}
 }
 // Rövid helyi katalógus a magyar kiadásokhoz és a korábban megtalált címekhez.
@@ -460,7 +648,7 @@ $('#manage').onclick=()=>{
  let added=append(items);if(added)fillCovers(added)
  }
  $('#download').onclick=()=>{
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(books,null,2)],{type:'application/json'}));a.download='stella-polca.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,decor},null,2)],{type:'application/json'}));a.download='stella-polca.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  const file=$('input[type=file]')
  $('#restore').onclick=()=>file.click()
@@ -468,14 +656,17 @@ $('#manage').onclick=()=>{
  if(!file.files.length)return
  try{
  let data=JSON.parse(await file.files[0].text())
- append(data.map(b=>{
+ const rows=Array.isArray(data)?data:data.books
+ const restored=rows.map(b=>{
  if(typeof b.title!=='string'||!Number.isInteger(b.rating)||b.rating<0||b.rating>5)throw Error()
- return {title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
- }))
+ return {front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
+ })
+ if(restored.length)append(restored)
+ if(!decor.length&&validDecor(data.decor).length&&putDecor(validDecor(data.decor))){dialog.close();render()}
  }catch{alert('Ez a fájl nem érvényes Stella-mentés.')}
  }
 }
-window.addEventListener('storage',e=>{if(e.key===key){books=JSON.parse(e.newValue||'[]');dialog.close();render()}})
+window.addEventListener('storage',e=>{if(e.key===decorKey){decor=loadDecor();dialog.close();drawRoom()}if(e.key===key){books=JSON.parse(e.newValue||'[]');dialog.close();render()}})
 render()
 </script>
 </html>
