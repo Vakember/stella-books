@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="hu">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stella • Könyvespolc</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#ffdaa0;--muted:#c0b9cf;--line:#ffffff22}
+body{margin:0;background:#100f20;color:#fff4e6;font:15px/1.5 system-ui,sans-serif}
+main,header{width:min(1140px,90%);margin:auto}
+header,nav,.row,.search,.actions{display:flex;align-items:center;gap:12px}
+header{height:86px;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:12px;font:italic 32px Georgia;color:var(--gold)}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.logo svg{width:40px;height:40px}
+button,input,textarea,select{font:inherit;color:inherit;padding:12px 17px;border-radius:14px;background:#ffffff09;border:1px solid var(--line);min-width:0}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;gap:8px;justify-content:center;transition:.24s;font-weight:550;font-size:14px}
+button:hover{transform:translateY(-3px);background:#ffffff18;border-color:#ffc78a88}
+button:active{transform:scale(.94)}
+button:disabled{opacity:.42;pointer-events:none}
+:focus-visible{outline:2px solid var(--gold)}
+.primary{background:var(--gold);color:#28192a}
+.primary:hover{background:#ffebc9;box-shadow:0 6px 26px #ffc47a40}
+.hero{isolation:isolate;position:relative;overflow:hidden;border-radius:28px;padding:52px 5%;box-shadow:inset 0 0 0 1px var(--line);background:#272345;animation:rise .75s both}
+canvas,.veil{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+.veil{background:linear-gradient(90deg,#18162eeb,#21193299 38%,transparent 73%);z-index:-1}
+small{font-size:11px;font-weight:650;letter-spacing:2.6px;color:var(--gold);text-transform:uppercase}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:Georgia,serif;font-weight:400;line-height:1.13}
+h1{font-size:clamp(42px,5vw,73px);letter-spacing:-.05em;margin:12px 0}
+em{color:var(--gold)}
+p{color:var(--muted)}
+.hero p{color:#f3e5e9;font-size:16px}
+.search{width:min(475px,100%);margin-top:30px;background:#fff9ef;color:#30243c;border-radius:17px;padding:7px 7px 7px 19px;box-shadow:0 9px 35px #0e072636}
+.search input{flex:1;background:none;border:none;padding:9px 0;color:#282134;outline:none;font-size:16px}
+.search:focus-within{box-shadow:0 0 0 4px #ffc68788}
+input::placeholder{color:#776e81}
+.search button{background:#382948;color:white;padding:11px}
+h2{font-size:34px;letter-spacing:-1px}
+.row{justify-content:space-between;margin:38px 0 20px}
+nav{border-bottom:1px solid var(--line);gap:26px;margin:32px 0}
+nav button,.bare{background:none;border:none;padding:0;color:var(--muted)}
+nav button{padding:14px 0;border-radius:0;position:relative;font-size:16px}
+nav button:hover,.bare:hover{background:none;color:white}
+nav button.on{color:var(--gold)}
+.on:after{content:'';position:absolute;bottom:-1px;width:100%;height:2px;background:var(--gold);animation:grow .35s}
+b{font:500 12px system-ui;border-radius:12px;padding:3px 8px;background:#ffffff11}
+.on b{background:#ffd29320}
+#grid{display:grid;grid-template-columns:repeat(6,1fr);gap:32px 26px}
+article{min-width:0;animation:rise .56s backwards}
+.cover{width:100%;aspect-ratio: .67;display:flex;position:relative;flex-direction:column;justify-content:space-between;align-items:center;overflow:hidden;border-radius:4px 11px 11px 4px;box-shadow:0 14px 20px -7px #05030fcc;color:#ffedc5;padding:13% 10%;transition:.4s;line-height:1.12;text-align:center;border:none}
+.cover:hover{transform:perspective(680px) rotateY(-12deg) translateY(-9px) rotateZ(-2deg);box-shadow:6px 22px 24px -8px #0009}
+.cover:before,.cover:after{content:'';position:absolute;inset:6%;border:1px solid #ffdb996e;pointer-events:none}
+.cover:after{inset:0;border:none;background:linear-gradient(90deg,#0005,transparent 3%,#0004 5%,#fff2 6%,transparent 9%,transparent 97%,#0003)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover strong{font:normal clamp(16px,1.8vw,25px) Georgia;overflow-wrap:anywhere;z-index:0}
+.cover span{font:10px Georgia;text-transform:uppercase;letter-spacing:1.4px}
+.cover svg{width:66%;height:auto;min-height:0;stroke-width:1}
+h3{margin:16px 0 5px;font-size:20px;overflow-wrap:anywhere}
+article p{font-size:13px;margin-bottom:12px;overflow-wrap:anywhere}
+article>button:last-child{width:100%;padding:9px 3px;color:var(--gold)}
+footer{margin:48px 0 30px;padding:20px 0;color:#aca3bc;border-top:1px solid var(--line);font-size:13px}
+dialog{background:#201c34;color:inherit;width:min(470px,94%);padding:28px;border:1px solid #ffffff25;border-radius:24px;box-shadow:0 35px 120px #0009}
+dialog[open]{animation:rise .3s}
+dialog::backdrop{background:#080518b8;backdrop-filter:blur(8px)}
+dialog h2{padding-right:26px;font-size:29px;margin-bottom:16px;overflow-wrap:anywhere}
+dialog p{margin:12px 0}
+dialog input,textarea{width:100%;margin:6px 0 12px;font-size:16px}
+.close{position:absolute;right:14px;top:10px;font:28px Georgia;padding:6px}
+.full{width:100%;margin-top:10px}
+.hit{width:100%;text-align:left;justify-content:start;margin-bottom:8px;padding:8px;overflow-wrap:anywhere}
+.hit img{width:44px;height:65px;object-fit:cover}
+.hit span{flex:1}
+.hit i{display:block;color:var(--muted);font-weight:400}
+.stars{display:flex;justify-content:center;margin:15px 0}
+.stars button{font-size:clamp(32px,10vw,48px);color:#6b627e;padding:3px}
+.stars .lit{color:var(--gold);text-shadow:0 0 24px #ffc96665}
+#toast{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);border-radius:16px;background:#fff1d6;color:#241e32;padding:13px 20px;box-shadow:0 10px 24px #0005;width:max-content;max-width:90%}
+.spark{position:absolute;color:#fff4c2;animation:glow 3s infinite alternate;pointer-events:none}
+.comet{position:absolute;top:4%;right:12%;width:115px;height:2px;background:linear-gradient(90deg,white,transparent);animation:shoot 7s infinite;opacity:0}
+@keyframes shoot{0%{transform:rotate(-30deg)}5%{opacity:1}18%,100%{transform:translate(-260px,150px) rotate(-30deg);opacity:0}}
+@keyframes glow{from{opacity:.1;transform:scale(.58)}to{opacity:1;transform:scale(1.2)}}
+@keyframes rise{from{opacity:0;transform:translateY(22px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(max-width:950px){#grid{grid-template-columns:repeat(3,1fr)}.cover strong{font-size:3vw}}
+@media(max-width:620px){
+header{height:70px}.actions{gap:7px}.actions button{padding:10px}.actions span{display:none}
+.hero{padding:110px 6% 23px;border-radius:21px}.hero p{font-size:14px}.search{margin-top:20px;gap:8px;padding-left:12px}.veil{background:linear-gradient(0deg,#17132dfc,#2019309c 59%,transparent 82%)}
+h1{font-size:clamp(32px,9vw,45px)}h2{font-size:27px}
+nav{gap:0;justify-content:space-between;margin:18px 0}nav button{font-size:13px;gap:4px}b{padding:2px 5px}
+#grid{grid-template-columns:repeat(2,1fr);gap:24px 18px}.cover strong{font-size:5vw}.row{margin:25px 0 15px}
+dialog{padding:22px}.row button{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
+<div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Könyv hozzáadása</button></div></header>
+<main>
+<section class="hero"><canvas></canvas><div class="veil"></div><div class="comet"></div>
+<small>✦ &nbsp; Olvasónapló</small>
+<h1>Szia, <em>Stella!</em></h1>
+<p id="summary">Melyik könyvvel kezdjük a polcodat?</p>
+<form class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input aria-label="Könyvcím" placeholder="Írj be egy könyvcímet…" required maxlength="200"><button aria-label="Keresés"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></form></section>
+<nav></nav><div class="row"><h2 id="heading"></h2><button class="bare" id="sort"></button></div><div id="grid"></div>
+<footer>Mentés ebben a böngészőben · Könyvadatok és borítók az Open Library és a Google Books kínálatából</footer>
+</main><dialog><button class="close bare" aria-label="Bezárás">×</button><div id="panel"></div></dialog><div id="toast" hidden role="status"></div>
+<script>
+const $=q=>document.querySelector(q), hero=$('.hero'),canvas=$('canvas'),ctx=canvas.getContext('2d')
+function landscape(){
+ let seed=13
+ const rand=()=> (seed=seed*16807%2147483647)/2147483647
+ let w=canvas.width=hero.clientWidth*2,h=canvas.height=hero.clientHeight*2,m=w*.777,n=h*(w<1200?.19:.33)
+ const gradient=ctx.createLinearGradient(0,0,0,h)
+ ;['#1b1b46','#514783','#ab70a0','#ffb18d','#76568a','#282240'].forEach((v,i)=>gradient.addColorStop(i/5,v))
+ ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h)
+ function disc(x,y,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ for(let i=0;i<420;i++)disc(rand()*w,rand()*h*.56,rand()*2,'#fff6dcb0')
+ let r=Math.min(w*.067,78),a=ctx.createRadialGradient(m,n,r*.2,m,n,r*3.4)
+ a.addColorStop(0,'#ffdfaa99');a.addColorStop(1,'#ffaba400');disc(m,n,r*3.4,a);disc(m,n,r,'#ffebc5')
+ function pine(x,y,s,c){
+ ctx.fillStyle=c;ctx.fillRect(x-s*.012,y-s,s*.024,s+3)
+ for(let j=1;j<14;j++){let v=y-s+j*s/16,t=s*(.02+j*.012)*(.8+rand()*.4)
+ ctx.beginPath();ctx.moveTo(x,v-s*.13);ctx.lineTo(x-t,v+s*.09);ctx.lineTo(x,v+s*.05);ctx.lineTo(x+t,v+s*.1);ctx.fill()}}
+ const colors=['#87558a','#68477d','#493566','#322750','#201d3c','#15152f']
+ colors.forEach((c,i)=>{
+ for(let x=0;x<w;x+=2){
+ let d=(x-m)/w,y=h*(.62+i*.071-Math.abs(d)*(.49+i*.035)+.033*Math.sin(x/90+i*7)+.012*Math.sin(x/23+i)+rand()*.009)
+ if(i===3&&Math.abs(d)<.15)continue
+ ctx.fillStyle=c;ctx.fillRect(x,y,2,h-y)
+ if(i>=2&&rand()<.26)pine(x,y+5,(i-1)*h*(.009+rand()*.025),c)
+ }
+ if(i===2){for(let j=0;j<180;j++){ctx.fillStyle='#ffcb9c88';ctx.fillRect(m+(rand()-.5)*r*2.7,h*(.68+rand()*.27),rand()*r*.8,1+rand()*2)}}
+ })
+ for(let j=0;j<25;j++)pine(w*(1-rand()*.13),h*1.04,h*(.23+rand()*.52),'#14142e')
+}
+new ResizeObserver(landscape).observe(hero)
+for(let i=0;i<21;i++)hero.insertAdjacentHTML('beforeend','<span class="spark" style="left:'+Math.random()*98+'%;top:'+Math.random()*52+'%;font-size:'+(7+Math.random()*15)+'px;animation-delay:-'+Math.random()*5+'s">✦</span>')
+const key='stella.books.v1',dialog=$('dialog'),panel=$('#panel'),query=$('.search input')
+const escapeHTML=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const norm=s=>s.trim().toLocaleLowerCase('hu').replace(/\s+/g,' ')
+const ideas=[
+ ['A kis herceg','Antoine de Saint-Exupéry','9780156012195'],
+ ['Büszkeség és balítélet','Jane Austen','9780141439518'],
+ ['Dűne','Frank Herbert','9780441172719'],
+ ['Az éjféli könyvtár','Matt Haig','9780525559474'],
+ ['A nagy Gatsby','F. Scott Fitzgerald','9780743273565'],
+ ['A hobbit','J. R. R. Tolkien','9780547928227'],
+ ['Frankenstein','Mary Shelley','9780141439471'],
+ ['1984','George Orwell','9780451524935'],
+ ['Emma','Jane Austen','9780141439587'],
+ ['A könyvtolvaj','Markus Zusak','9780375842207'],
+ ['Kisasszonyok','Louisa May Alcott','9780147514011'],
+ ['Jane Eyre','Charlotte Brontë','9780141441146']
+].map(([title,author,isbn])=>({title,author,cover:'https://covers.openlibrary.org/b/isbn/'+isbn+'-L.jpg?default=false'}))
+let books=[],view=0,order=0,timer,request=0
+try{books=JSON.parse(localStorage.getItem(key)||'[]')}catch{alert('Nem elérhető a helyi tárhely.')}
+function toast(msg){clearTimeout(timer);$('#toast').textContent=msg;$('#toast').hidden=false;timer=setTimeout(()=>$('#toast').hidden=true,3200)}
+function show(title,html){
+ request++;panel.innerHTML='<h2>'+escapeHTML(title)+'</h2>'+html
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+$('.close').onclick=()=>dialog.close()
+dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+function save(next,msg,tab=view){
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Sikertelen mentés. Ellenőrizd a böngésző tárhelyét.');return false}
+ books=next;view=tab;dialog.close();render();toast(msg);return true
+}
+function coverURL(url){return /^https:\/\/(covers\.openlibrary\.org|books\.google(?:usercontent)?\.com)\//.test(url)?escapeHTML(url):''}
+function image(b){let url=coverURL(b.cover);return url?'<img loading="lazy" referrerpolicy="no-referrer" alt="" src="'+url+'" onerror="this.remove()" onload="if(this.naturalWidth<5)this.remove()">':''}
+function cover(b,i){
+ let color=['#334f80','#92435d','#c46b39','#226463','#434076','#774d38'][i%6]
+ return '<button class="cover" aria-label="'+escapeHTML(b.title)+'" style="background:radial-gradient(ellipse at top,'+color+',#19152c)"><strong>'+escapeHTML(b.title)+'</strong><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="32"/><path d="M50 0Q52 48 98 50Q52 52 50 100Q48 52 2 50Q48 48 50 0Z"/><ellipse cx="50" cy="50" rx="47" ry="15" transform="rotate(-35 50 50)"/></svg><span>'+escapeHTML(b.author)+'</span>'+image(b)+'</button>'
+}
+function render(){
+ let rated=books.filter(b=>b.rating),pending=books.filter(b=>!b.rating),list=[books,pending,rated][view].slice()
+ $('#summary').textContent=books.length?pending.length+' könyv vár rád · '+rated.length+' értékelve'+(rated.length?' · '+(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toLocaleString('hu',{maximumFractionDigits:1})+' ★ átlag':''):'Melyik könyvvel kezdjük a polcodat?'
+ $('nav').innerHTML=['Összes','Függőben','Értékelt'].map((t,i)=>'<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+' <b>'+[books,pending,rated][i].length+'</b></button>').join('')
+ $('nav').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{view=i;render()})
+ const suggest=!books.length&&!view
+ $('#heading').textContent=suggest?'Könyvajánló':['Könyvespolcom','Függőben','Értékelt könyvek'][view]
+ $('#sort').textContent=suggest?'Új ajánlók ↻':['↓ Legújabb','↓ Cím A–Z','↓ Értékelés'][order]
+ $('#sort').onclick=()=>{if(suggest)ideas.push(...ideas.splice(0,6));else order=(order+1)%3;render()}
+ if(suggest)list=ideas.slice(0,6)
+ else if(order===1)list.sort((a,b)=>a.title.localeCompare(b.title,'hu'))
+ else if(order===2)list.sort((a,b)=>b.rating-a.rating)
+ $('#grid').innerHTML=list.length?'':'<p style="grid-column:1/-1">'+(view===2?'Ha kiolvastál és értékeltél egy könyvet, itt találod majd.':'Most nincs függőben lévő könyved.')+'</p>'
+ list.forEach((b,i)=>{
+ let el=document.createElement('article')
+ el.style.animationDelay=Math.min(i,8)*.055+'s'
+ el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button>'+(suggest?'＋ Polcra teszem':b.rating?'★'.repeat(b.rating)+'☆'.repeat(5-b.rating):'✓ Kiolvastam')+'</button>'
+ el.firstChild.onclick=()=>suggest?lookup(b.title,b):edit(b)
+ el.lastChild.onclick=()=>suggest?append([b]):rate(b)
+ $('#grid').append(el)
+ })
+}
+function append(items){
+ const seen=new Set(books.map(b=>norm(b.title))),fresh=[]
+ for(let b of items){let name=norm(b.title);if(!name||seen.has(name))continue
+ seen.add(name);fresh.push({...b,id:crypto.randomUUID(),rating:b.rating||0})}
+ if(!fresh.length)return alert('Nincs új cím. A már meglévő könyveket megtartottuk.')
+ if(save([...fresh,...books],fresh.length+' könyv a polcra került',fresh.every(b=>!b.rating)?1:0)){query.value='';return fresh}
+}
+function rate(b){
+ let score=b.rating
+ show(b.title,'<p>Hány csillagot adnál ennek a könyvnek?</p><div class="stars">'+[1,2,3,4,5].map(i=>'<button class="bare" aria-label="'+i+' csillag">★</button>').join('')+'</div><textarea maxlength="1600" placeholder="Mi maradt meg benned? (opcionális)">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
+ const stars=[...document.querySelectorAll('.stars button')]
+ function paint(n){stars.forEach((s,i)=>s.classList.toggle('lit',i<n));$('#commit').disabled=!score}
+ stars.forEach((s,i)=>{s.onclick=()=>{score=i+1;paint(score)};s.onmouseenter=()=>paint(i+1)})
+ $('.stars').onmouseleave=()=>paint(score);paint(score)
+ $('#commit').onclick=()=>{
+ if(!score)return
+ if(save([{...b,rating:score,note:$('textarea').value},...books.filter(x=>x.id!==b.id)],'Értékelés elmentve ★',2)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ for(let i=0;i<32;i++){
+ const s=document.createElement('span');s.textContent='✦';s.style='position:fixed;left:50%;top:52%;pointer-events:none;color:#ffd693;font-size:23px';document.body.append(s)
+ let angle=i*2.4,r=80+Math.random()*340
+ s.animate([{transform:'scale(.1)'},{transform:'translate('+Math.sin(angle)*r+'px,'+Math.cos(angle)*r+'px) rotate(190deg)',opacity:0}],{duration:900+Math.random()*500,easing:'ease-out'}).onfinish=()=>s.remove()
+ }
+ }
+}
+function edit(b){
+ show(b.title,'<p>'+escapeHTML(b.author)+'</p><p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(b.note)+'</p><button class="primary full" id="review">'+(b.rating?'Értékelés módosítása':'Kiolvastam')+'</button><button class="full" id="change">Borító keresése</button>'+(b.rating?'<button class="full" id="reset">Vissza a függőben lévők közé</button>':'')+'<button class="bare full" id="remove">Levétel a polcról</button>')
+ $('#review').onclick=()=>rate(b)
+ $('#change').onclick=()=>lookup(b.title,b,true)
+ if(b.rating)$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0}:x),'Visszakerült a listára',1)}
+ $('#remove').onclick=()=>{if(confirm('Eltávolítod a könyvet az értékelésével együtt?'))save(books.filter(x=>x!==b),'Könyv eltávolítva')}
+}
+// Mindkét katalógus önállóan is használható.
+async function catalog(title,google){
+ const q=encodeURIComponent(title)
+ const url=google?'https://www.googleapis.com/books/v1/volumes?q=intitle:'+q+'&maxResults=8&printType=books':'https://openlibrary.org/search.json?title='+q+'&limit=8&fields=title,author_name,cover_i&lang=hu'
+ let response=await fetch(url,{signal:AbortSignal.timeout(8500)})
+ if(!response.ok)throw Error()
+ let data=await response.json()
+ return google?(data.items||[]).map(({volumeInfo:v})=>({title:v.title,author:v.authors?.join(', '),cover:v.imageLinks?.thumbnail?.replace('http:','https:')})):(data.docs||[]).map(v=>({title:v.title,author:v.author_name?.join(', '),cover:v.cover_i?'https://covers.openlibrary.org/b/id/'+v.cover_i+'-L.jpg?default=false':''}))
+}
+function lookup(title='',fallback,change=false){
+ show(change?'Borító kiválasztása':'Könyv hozzáadása','<form id="find"><input required maxlength="200" aria-label="Cím keresése" placeholder="Könyv címe" value="'+escapeHTML(title)+'"><button class="primary full">Keresés</button></form><p id="status" role="status"></p><div id="results"></div><button id="manual" class="full">Hozzáadás a beírt címmel</button>')
+ $('#manual').hidden=change
+ $('#manual').style.display=change?'none':'flex'
+ $('#manual').onclick=()=>{let t=$('#find input').value.trim();if(t)append([fallback&&fallback.title===t?fallback:{title:t}]);else $('#find input').focus()}
+ $('#find').onsubmit=e=>{
+ e.preventDefault();let term=$('#find input').value.trim();if(!term)return
+ const token=++request;let count=0,done=0,failed=0
+ $('#results').replaceChildren();$('#status').textContent='Borítókat keresek…'
+ for(let google of [false,true])catalog(term,google).then(rows=>{
+ if(token!==request)return
+ rows.filter(b=>b.title&&(!change||b.cover)).sort((a,b)=>Number(!!b.cover)-Number(!!a.cover)).forEach(b=>{
+ let el=document.createElement('button');el.className='hit';el.innerHTML=image(b)+'<span>'+escapeHTML(b.title)+'<i>'+escapeHTML(b.author)+'</i></span>＋'
+ el.onclick=()=>change?save(books.map(x=>x===fallback?{...x,cover:b.cover,author:x.author||b.author}:x),'Borító cserélve'):append([b])
+ $('#results').append(el);count++
+ })
+ }).catch(()=>failed++).finally(()=>{
+ if(token!==request)return
+ done++
+ $('#status').textContent=count?'Válaszd ki a megfelelő kiadást.':done<2?'Borítókat keresek…':failed===2?'A katalógusok most nem érhetők el.':'Nincs találat erre a címre.'
+ })
+ }
+ if(title)$('#find').requestSubmit();else $('#find input').focus()
+}
+$('#add').onclick=()=>lookup(query.value.trim())
+$('.search').onsubmit=e=>{e.preventDefault();lookup(query.value.trim())}
+async function fillCovers(items){
+ for(let item of items){
+ if(!books.some(b=>b.id===item.id&&!b.cover))continue
+ let hit
+ for(let google of [false,true]){
+ try{hit=(await catalog(item.title,google)).find(x=>x.cover&&norm(x.title)===norm(item.title))}catch{}
+ if(hit)break
+ }
+ if(hit){
+ const next=books.map(b=>b.id===item.id&&!b.cover?{...b,author:b.author||hit.author,cover:hit.cover}:b)
+ try{localStorage.setItem(key,JSON.stringify(next));books=next;render()}catch{return}
+ }
+ await new Promise(resolve=>setTimeout(resolve,1100))
+ }
+}
+$('#manage').onclick=()=>{
+ show('Listák és mentés','<p>Írj minden címet külön sorba. A könyvek értékelés nélkül kerülnek a függőben lévők közé. Az ismétlődő címeket kihagyjuk.</p><textarea rows="5" placeholder="A kis herceg&#10;Az éjféli könyvtár"></textarea><button class="primary full" id="import">Lista hozzáadása</button><p>A polc ezen az eszközön, ebben a böngészőben marad. Másik eszközre mentéssel viheted át.</p><button class="full" id="download">Biztonsági mentés letöltése</button><button class="full" id="restore">Hiányzó könyvek betöltése mentésből</button><input hidden type="file" accept=".json">')
+ $('#import').onclick=()=>{
+ const items=$('textarea').value.split(/\r?\n/).map(title=>({title:title.trim()})).filter(b=>b.title)
+ if(!items.length)return $('textarea').focus()
+ let added=append(items);if(added)fillCovers(added)
+ }
+ $('#download').onclick=()=>{
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(books,null,2)],{type:'application/json'}));a.download='stella-polca.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ }
+ const file=$('input[type=file]')
+ $('#restore').onclick=()=>file.click()
+ file.onchange=async()=>{
+ if(!file.files.length)return
+ try{
+ let data=JSON.parse(await file.files[0].text())
+ append(data.map(b=>{
+ if(typeof b.title!=='string'||!Number.isInteger(b.rating)||b.rating<0||b.rating>5)throw Error()
+ return {title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
+ }))
+ }catch{alert('Ez a fájl nem érvényes Stella-mentés.')}
+ }
+}
+window.addEventListener('storage',e=>{if(e.key===key){books=JSON.parse(e.newValue||'[]');dialog.close();render()}})
+render()
+</script>
+</html>
