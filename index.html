@@ -375,19 +375,26 @@ function lookup(title='',fallback,change=false){
  function addRows(rows){
  for(const b of rows){
  if(!b.title||(change&&!coverURL(b.cover)))continue
- const id=clean(b.title)+'|'+(coverURL(b.cover)||clean(b.author||''))
- if(found.has(id))continue
- found.set(id,b)
+ const id=clean(b.title)+'|'+(change?coverURL(b.cover):clean(b.author||'').split(' ').sort().join(' '))
+ const previous=found.get(id)
+ if(previous){
+ if(!previous.b.cover&&coverURL(b.cover)){
+ previous.b.cover=b.cover
+ previous.el.querySelector('.thumb').insertAdjacentHTML('beforeend',image(b))
+ }
+ continue
+ }
  const el=document.createElement('button')
  el.className='hit'
  el.innerHTML='<div class="thumb">✦'+image(b)+'</div><span>'+escapeHTML(b.title)+'<i>'+escapeHTML(b.author||'Ismeretlen szerző')+'</i></span><strong>'+(change?'Kiválasztom':'＋ Polcra')+'</strong>'
  el.onclick=()=>change?save(books.map(x=>x===fallback?{...x,cover:b.cover,author:x.author||b.author}:x),'Borító cserélve'):append([b])
- results.append(el)
+ found.set(id,{b,el});results.append(el)
  }
  }
  addRows(local)
  const label=correct?'Erre gondoltál? '+best.title:change?'Koppints a kívánt borítóra.':'Válassz egy kiadást a polcodra.'
  status.textContent=found.size?label:'Keresés…'
+ manual.textContent=correct?'Mégis az eredeti szöveggel adom hozzá':'Hozzáadás a beírt címmel'
  if(!submitted&&term.length<3){if(!found.size)status.textContent='Írj be legalább 3 karaktert.';return}
  const lookupTerm=correct?best.title:term
  async function run(){
@@ -397,7 +404,17 @@ function lookup(title='',fallback,change=false){
  try{
  const rows=await catalog(q,i,session.signal)
  if(token!==request)return
- addRows(rows.filter(b=>b.title).sort((a,b)=>rank(term,b)-rank(term,a)||Number(!!b.cover)-Number(!!a.cover)))
+ const keywords=clean(lookupTerm).split(' ').filter(x=>x.length>2)
+ const relevant=b=>{
+ if(!b.title)return false
+ if(isbn)return i!==2||b.isbn===isbn
+ if(rank(lookupTerm,b))return true
+ if(!keywords.length)return false
+ const tokens=clean(b.title+' '+(b.author||'')).split(' ')
+ const matches=keywords.filter(w=>tokens.some(t=>t.includes(w)||(w.length>=4&&Math.abs(t.length-w.length)<=1&&distance(w,t)<=1)))
+ return matches.length>=Math.ceil(keywords.length*.7)
+ }
+ addRows(rows.filter(relevant).sort((a,b)=>rank(lookupTerm,b)-rank(lookupTerm,a)||Number(!!b.cover)-Number(!!a.cover)))
  if(found.size)status.textContent=label
  }catch{failures++}
  }
