@@ -321,6 +321,7 @@ article .dnfAction{font-size:13px;width:100%;margin-top:7px;min-height:44px;padd
 <script>
 const $=q=>document.querySelector(q), hero=$('.hero'),canvas=$('canvas'),ctx=canvas.getContext('2d')
 function landscape(){
+ if(!hero.clientWidth||!hero.clientHeight)return
  let seed=13
  const rand=()=> (seed=seed*16807%2147483647)/2147483647
  let w=canvas.width=hero.clientWidth*2,h=canvas.height=hero.clientHeight*2,m=w*.777,n=h*(w<1200?.19:.33)
@@ -390,7 +391,7 @@ dialog.onclick=e=>{
  if(e.clientY<r.top||e.clientY>r.bottom||e.clientX<r.left||e.clientX>r.right)dialog.close()
 }
 function save(next,msg,tab=view){
- try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Sikertelen mentés. Ellenőrizd a böngésző tárhelyét.');return false}
+ try{localStorage.setItem(key,JSON.stringify(next))}catch{if($('#reviewPage'))return false;alert('Sikertelen mentés. Ellenőrizd a böngésző tárhelyét.');return false}
  books=next;view=tab;dialog.close();render();toast(msg);if($('nav').getBoundingClientRect().top<0)$('nav').scrollIntoView();return true
 }
 function coverURL(url){return /^https:\/\/(covers\.openlibrary\.org|books\.google(?:usercontent)?\.com|marvin\.bline\.hu|is[0-9]+(?:-ssl)?\.mzstatic\.com)\//.test(url)?escapeHTML(url):''}
@@ -892,7 +893,7 @@ function render(){
  list.forEach((b,i)=>{
  let el=document.createElement('article')
  el.style.animationDelay=Math.min(i,8)*.055+'s'
- el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button class="rateAction">'+(b.dnf?'Vélemény':b.rating?meter(b.rating):'★ Értékelés')+'</button>'
+ el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button class="rateAction">'+(b.dnf?'DNF · Vélemény':b.rating?meter(b.rating):'★ Értékelés')+'</button>'
  el.firstChild.onclick=()=>edit(b)
  el.lastChild.onclick=()=>rate(b)
  if(!finished(b)){
@@ -964,7 +965,7 @@ function rate(b,dnf=!!b.dnf){
  function mode(value){
  dnf=value
  modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===dnf)))
- $('#modeHint').textContent=dnf?'Csillagok nélkül is elmentheted a véleményed. A DNF nem számít bele az átlagba.':'Válassz összpontszámot a listából vagy a csillagokra koppintva. Balra fél, jobbra egész pontot adhatsz.'
+ $('#modeHint').textContent=dnf?'Csillagok nélkül is elmentheted a véleményed. A DNF nem számít bele az átlagba.':'Válassz összpontszámot a listából vagy a csillagokra koppintva. A csillag bal fele fél pont, a jobb fele egész.'
  note.placeholder=dnf?'Miért hagytad abba? Hol tartottál?':'Mi maradt meg benned?'
  commit.textContent=dnf?'Mentés DNF-ként':'Értékelés mentése'
  error.textContent=''
@@ -1013,7 +1014,10 @@ function rate(b,dnf=!!b.dnf){
  if(!current){error.textContent='Ez a könyv már nincs a könyvtárban.';return}
  const updated={...current,draftScores:undefined,rating:score,scores:parts,note:note.value,dnf}
  const next=(current.rating||current.dnf)?books.map(x=>x.id===b.id?updated:x):[updated,...books.filter(x=>x.id!==b.id)]
- if(!save(next,dnf?'DNF elmentve':'Értékelés elmentve ★',dnf?4:2))return
+ if(!save(next,dnf?'DNF elmentve':'Értékelés elmentve ★',dnf?4:2)){
+ error.textContent='Nem sikerült menteni. A véleményed még itt van, másold ki, mielőtt bezárod az oldalt.'
+ return
+ }
  leaveReview()
  $('nav').scrollIntoView({block:'start'})
  if(!dnf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
