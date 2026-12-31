@@ -206,6 +206,30 @@ main,header{width:calc(100% - 24px)}
 .ledge:before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 16px 14px,#ffdf94 0 1.6px,#ffbe6350 2px,transparent 11px) 0 0/76px 100% repeat-x,radial-gradient(circle at 54px 21px,#ffdf94 0 1.6px,#ffbe6350 2px,transparent 10px) 0 0/76px 100% repeat-x}
 .ledge:empty{background:radial-gradient(ellipse at top,#573440,#291b2e);box-shadow:inset 0 0 38px #150b24,inset 0 -7px #b57351}
 @media(max-width:355px){.scoreline button{width:31px}}
+.binding{overflow:hidden;isolation:isolate;border-radius:4px;background-color:var(--cloth,#604760)}
+.binding img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:var(--pos,0%) center}
+.binding img.actual{object-fit:fill}
+.binding:before{display:none}
+.binding:after{inset:0;height:auto;border:none;pointer-events:none;background:linear-gradient(90deg,#09030b80,transparent 8%,#fff3 15%,transparent 30%,transparent 80%,#15081566);z-index:2}
+.binding span{position:relative;max-height:calc(100% - 14px);z-index:1;font:bold 15px Georgia;text-shadow:0 1px 3px #10071f,0 0 6px #080413;color:white;padding:3px 1px}
+.binding img:not(.actual){filter:brightness(.76) saturate(1.18)}
+.binding:has(img:not(.actual)):before{display:block;inset:0;height:auto;border:none;z-index:1;background:linear-gradient(90deg,transparent,#10091569,transparent)}
+#sample{display:flex;align-items:center;justify-content:center;position:relative;width:66px;height:264px;flex:none;box-shadow:0 6px 20px #08031790}
+#sample canvas{position:static;z-index:1;touch-action:none;cursor:grab}
+.cropper{display:flex;align-items:center;gap:26px;margin:18px 0}
+.adjust{flex:1;min-width:0}
+.adjust input[type=range]{accent-color:var(--gold);padding:0;height:36px;margin:0}
+.adjust button{padding-inline:6px}
+.groups{display:flex;gap:5px;margin:14px 0 0}
+.groups button{padding:10px 0;flex:1;font-size:13px;border-radius:12px;min-height:44px}
+.groups button[aria-pressed=true]{color:#26182e;background:var(--gold)}
+.options{margin-top:12px}
+.options .choice{padding:8px 4px;line-height:1.3}
+.choice svg{height:82px}
+#spines{margin-left:auto;min-height:44px;color:var(--gold)}
+#spines+.decorate{margin-left:0}
+@media(max-width:620px){#spines{font-size:12px}#sort.decorate{padding:10px 8px;min-height:44px;font-size:12px}.groups button{font-size:12px}.options .choice{font-size:13px}}
+@media(max-width:365px){.row:has(#spines:not([hidden])) h2{font-size:18px}.cropper{gap:14px}}
 </style>
 <header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
 <div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Új könyv</button></div></header>
@@ -215,7 +239,7 @@ main,header{width:calc(100% - 24px)}
 <h1>Szia, <em>Stella!</em></h1>
 <p id="summary">Melyik könyvvel kezdjük a polcodat?</p>
 <form class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input type="search" enterkeyhint="search" aria-label="Könyvcím" placeholder="Cím, szerző vagy ISBN" required maxlength="200"><button aria-label="Keresés"><svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></form></section>
-<nav></nav><div class="row"><h2 id="heading"></h2><button class="bare" id="sort"></button></div><div id="grid"></div>
+<nav></nav><div class="row"><h2 id="heading"></h2><button id="spines" class="bare" hidden>Gerincek</button><button class="bare" id="sort"></button></div><div id="grid"></div>
 <footer>Mentés ebben a böngészőben · Könyvadatok és borítók az Open Library, a Google Books, az Apple Books és a Bookline kínálatából</footer>
 </main><dialog aria-labelledby="dialogTitle"><button class="close bare" aria-label="Bezárás">×</button><div id="panel"></div></dialog><div id="toast" hidden role="status"></div>
 <script>
@@ -305,6 +329,36 @@ const decorations={
  lamp:['Olvasólámpa',92,'<path fill="#c4874c" d="M46 50H54V121L81 132V138H19V132L46 121Z"/><path stroke="#ffe19f" stroke-width="3" d="M22 133H78M49 74V123M78 56V93"/><circle fill="#f6c784" cx="78" cy="94" r="4"/><circle fill="#daa25f" cx="50" cy="12" r="8"/><g class="light"><path fill="#f8b461" d="M21 13H79L98 69H2Z"/><path fill="#ffdd93" d="M33 13H67L81 69H19Z"/><path fill="#ffedbf" d="M45 13H55L61 69H39Z"/><ellipse cx="50" cy="69" rx="48" ry="6" fill="#fff4c9"/></g>'],
  cat:['Alvó cica',90,'<path fill="#d88250" d="M8 128C5 66 84 54 94 109Q101 139 71 139H19Z"/><path fill="#f6b575" d="M7 111L7 80L26 94L43 92L55 80L59 110Q61 136 33 136Q2 139 7 111"/><path fill="none" stroke="#572e32" stroke-width="2.5" d="M14 112Q19 119 25 112M37 112Q43 119 48 112M30 119L32 121L34 119"/><path fill="none" stroke="#fcce92" stroke-linecap="round" stroke-width="11" d="M86 118Q91 138 43 132"/>']
 }
+function bouquet(kind){
+ const colors={tulip:['#e24b67','#ff8f85','#ffbc9b'],sun:['#eca022','#ffcf4f','#ffde7d'],lavender:['#9165be','#c9a0ff','#a986ef'],daisy:['#f5ddd1','#fffdf4','#fff0d6']}[kind]
+ const petals=Array.from({length:12},(_,i)=>'<ellipse rx="3.6" ry="9" cy="-10" transform="rotate('+30*i+')"/>').join('')
+ const heads=kind==='lavender'?[[18,52],[64,29],[32,35],[76,54],[46,46],[55,60]]:[[21,53],[48,25],[79,45],[57,63]]
+ return heads.map(([x,y],i)=>{
+ const form=kind==='tulip'?'<path d="M-13 -14L-5 -6L0 -18L7 -7L13 -12Q17 15 0 16Q-15 13 -13 -14"/><path fill="#fff3" d="M-12 -12L4 13Q-13 9 -12 -12"/>':kind==='lavender'?Array.from({length:6},(_,j)=>'<ellipse cx="'+(j%2?3:-3)+'" cy="'+(5-j*5)+'" rx="4" ry="6"/>').join(''):petals+'<circle r="'+(kind==='sun'?9:5)+'" fill="'+(kind==='sun'?'#643326':'#efa234')+'"/>'
+ return '<path d="M50 104 Q'+x+' 57 '+x+' '+y+'" stroke="#8db879" stroke-width="3" fill="none"/><g transform="translate('+x+' '+y+') rotate('+((x-50)*.5)+')" fill="'+colors[i%3]+'">'+form+'</g>'
+ }).join('')+'<path fill="#74a980" d="M41 94Q6 91 5 69Q33 74 41 94M57 92Q64 72 94 68Q78 94 57 92"/><path fill="'+({tulip:'#ffd4bd',sun:'#b35438',lavender:'#b1cad4',daisy:'#70a593'}[kind])+'" d="M28 87H72Q71 99 80 114Q83 128 68 139H32Q17 128 20 114Q29 99 28 87"/><path fill="#32183030" d="M60 88H72Q71 99 80 114Q83 128 68 139H47Q78 126 60 88"/><path stroke="#ffe0a6" stroke-width="3" d="M28 90H72M25 131H75"/><path fill="#fff2c6" d="M50 100L53 109L62 112L53 115L50 124L47 115L38 112L47 109Z"/>'
+}
+function wax(x,y,w,bottom,color){
+ return '<g transform="translate('+x+' '+y+')"><rect x="'+(-w/2)+'" width="'+w+'" height="'+(bottom-y)+'" rx="4" fill="'+color+'"/><rect x="'+(w*.22)+'" width="'+(w*.27)+'" height="'+(bottom-y)+'" rx="3" fill="#51143130"/><ellipse rx="'+(w/2)+'" ry="4" fill="#ffe5c0"/><path stroke="#53372e" stroke-width="2" d="M0 0V-10"/><g class="light"><path class="flame" style="transform-origin:0 -8px" fill="#ffb747" d="M2 -32Q18 -6 0 -7Q-12 -9 2 -32"/><ellipse cy="-13" rx="4" ry="7" fill="#fffadf"/></g></g>'
+}
+const brass='<path fill="#c18845" d="M46 69H54V120L80 132V138H20V132L46 120Z"/><path stroke="#ffdfa1" stroke-width="3" d="M22 133H78M49 73V121"/>'
+const leaves=Array.from({length:9},(_,i)=>'<path fill="'+['#93c69a','#367664','#6caa78'][i%3]+'" transform="rotate('+(i*19-76)+' 50 96)" d="M50 96Q18 59 50 '+(i%2?29:9)+'Q78 50 50 96"/>').join('')
+Object.assign(decorations,{
+ tulip:['Tulipán',85,bouquet('tulip')],
+ lavender:['Levendula',76,bouquet('lavender')],
+ sun:['Napraforgó',93,bouquet('sun')],
+ daisy:['Margaréta',82,bouquet('daisy')],
+ plant:['Szobanövény',83,leaves+'<path fill="#be7259" d="M15 88H85L73 138H27Z"/><rect x="11" y="84" width="78" height="13" rx="4" fill="#e39370"/><path stroke="#ffe2af" stroke-width="3" fill="none" d="M23 110L35 120L48 109L60 120L76 109"/>'],
+ trio:['Rózsaszín trió',87,wax(49,39,35,131,'#e88d9f')+wax(20,77,32,138,'#ffb1ab')+wax(76,92,39,138,'#f9d5bd')],
+ taper:['Réz gyertyatartó',55,brass+wax(50,34,19,99,'#fcdec3')+'<path fill="#eba955" d="M22 91H78Q50 130 22 91"/>'],
+ jar:['Illatgyertya',75,wax(50,80,74,136,'#a687c6')+'<rect x="11" y="74" width="78" height="64" rx="8" fill="#fff1" stroke="#ffe7cc" stroke-width="3"/><rect x="25" y="93" width="50" height="33" rx="3" fill="#fff0d3"/><path fill="#946799" d="M50 96L53 106L65 109L53 112L50 122L47 112L35 109L47 106Z"/>'],
+ lantern:['Lámpás',78,'<circle cx="50" cy="21" r="13" fill="none" stroke="#d2a266" stroke-width="4"/><path fill="#e09944" opacity=".45" d="M15 53H85V130H15Z"/>'+wax(50,92,38,132,'#f8cb84')+'<path fill="#754737" stroke="#daa065" stroke-width="3" d="M6 52L50 24L94 52ZM15 53V130H85V53H79V125H21V53ZM9 128H91V138H9Z"/>'],
+ moon:['Holdlámpa',92,brass+'<path class="light" fill="#ffdd91" d="M65 6A44 44 0 1 0 94 70A46 46 0 0 1 65 6"/><path fill="#fff3ce" d="M71 23L76 40L91 45L76 50L71 67L66 50L51 45L66 40Z"/>'],
+ mushroom:['Gombalámpa',94,'<path fill="#ffdfb8" class="light" d="M40 71H60L70 125Q70 139 50 139Q30 139 30 125Z"/><path fill="#d35347" d="M2 80Q0 21 50 20Q100 21 98 80Q51 94 2 80"/><g fill="#fff2ce"><circle cx="27" cy="56" r="9"/><circle cx="55" cy="37" r="8"/><circle cx="76" cy="60" r="10"/><circle cx="48" cy="70" r="5"/></g>'],
+ tea:['Forró tea',86,'<path fill="none" stroke="#fcdfc6" stroke-width="8" d="M64 89Q112 78 84 114L65 122"/><path fill="#f3b2a1" d="M4 77H77Q80 136 42 136Q3 136 4 77"/><ellipse cx="40" cy="78" rx="36" ry="7" fill="#753e33" stroke="#ffebbc" stroke-width="3"/><path stroke="#ffdeb4" stroke-width="5" d="M5 136H85"/><path stroke="#ffe3c799" stroke-width="3" fill="none" d="M30 59Q43 48 31 37Q21 27 33 16M50 66Q62 55 51 44Q41 35 55 23"/>']
+})
+const decorGroups={'Virágok':['flowers','tulip','lavender','sun','daisy','plant'],'Gyertyák':['candle','trio','taper','jar'],'Lámpák':['lamp','lantern','moon','mushroom'],'Egyéb':['cat','tea']}
+
 const decorKey='stella.decor.v1'
 function validDecor(arr){
  return Array.isArray(arr)?arr.filter(d=>d&&typeof d.type==='string'&&Object.hasOwn(decorations,d.type)&&Number.isSafeInteger(d.pos)&&d.pos>=0).map(d=>({type:d.type,pos:d.pos})):[]
@@ -325,14 +379,24 @@ function arrange(items){
  if(!putDecor(items.flatMap((p,pos)=>p.type?[{type:p.type,pos}]:[])))return
  dialog.close();drawRoom()
 }
+let activeGroup='Virágok'
 function chooseDecor(){
- show('Díszek','<p>Válassz egy díszt, majd koppints rá a polcon, ha áthelyeznéd.</p><div class="options"></div>')
- for(const [type,[label]] of Object.entries(decorations)){
+ show('Díszek','<p>Koppints egy díszre a hozzáadáshoz. A polcon később átteheted máshová.</p><div class="groups"></div><div class="options"></div>')
+ function select(name){
+ activeGroup=name
+ $('.groups').querySelectorAll('button').forEach(el=>el.setAttribute('aria-pressed',String(el.textContent===name)))
+ $('.options').replaceChildren()
+ for(const type of decorGroups[name]){
  const button=document.createElement('button');button.className='choice'
- button.innerHTML=icon(type)+label
- button.onclick=()=>{arrange([...pieces(),{type}]);$('.case').lastElementChild.scrollIntoView({block:'nearest'})}
+ button.innerHTML=icon(type)+decorations[type][0]
+ button.onclick=()=>{arrange([...pieces(),{type}]);focusPiece(pieces().length-1)}
  $('.options').append(button)
  }
+ }
+ for(const name of Object.keys(decorGroups)){
+ const el=document.createElement('button');el.textContent=name;el.onclick=()=>select(name);$('.groups').append(el)
+ }
+ select(activeGroup)
 }
 function moveDecor(index){
  const items=pieces()
@@ -350,6 +414,79 @@ function flipBook(b,i){
  try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Nem sikerült menteni a borító állását.');return}
  books=next;drawRoom();focusPiece(i)
 }
+function validSpine(src){
+ return typeof src==='string'&&src.length<140000&&/^data:image\/(jpeg|webp|png);base64,[A-Za-z0-9+/]+=*$/.test(src)?src:''
+}
+function spineMenu(){
+ show('Könyvgerincek','<p>A gerinc alapból a borító szélét mutatja. Válassz könyvet a pontosításhoz vagy egy saját fotóhoz.</p><div id="volumes"></div>')
+ for(const {book} of pieces()){
+ if(!book)continue
+ const el=document.createElement('button')
+ el.className='hit'
+ el.innerHTML='<div class="thumb">✦'+image(book)+'</div><span>'+escapeHTML(book.title)+'<i>'+(book.spine?'Saját fotó':book.cover?'Borítóból':'Egyszínű gerinc')+'</i></span>›'
+ el.onclick=()=>spineEditor(book)
+ $('#volumes').append(el)
+ }
+}
+function spineEditor(b){
+ show('Gerinc beállítása','<p>'+escapeHTML(b.title)+'</p><div class="cropper"><div id="sample"></div><div class="adjust"><label id="edgeLabel">Borítórészlet<input id="edge" type="range" min="0" max="100"></label><div id="photoTools" hidden><label>Nagyítás<input type="range" id="zoom" min="100" max="500" value="100"></label><button id="rotate" class="full">↻ Forgatás</button></div><button id="upload" class="full">Gerincfotó választása</button><input id="pic" type="file" accept="image/*" hidden><button id="auto" class="full">Alaphelyzet</button></div></div><p id="guide"></p><button id="keep" class="primary full">Mentés a polcra</button>')
+ const sample=$('#sample'),edge=$('#edge'),pic=$('#pic'),zoom=$('#zoom'),keep=$('#keep'),guide=$('#guide')
+ let src=validSpine(b.spine),photo=null,angle=0,x=0,y=0,drag=null,load=0
+ edge.value=b.edge??0
+ const c=document.createElement('canvas'),g=c.getContext('2d')
+ c.width=144;c.height=576;c.setAttribute('aria-label','A fotót húzva igazíthatod a gerincet')
+ function paint(){
+ const rotated=angle%2!==0,w=rotated?photo.height:photo.width,h=rotated?photo.width:photo.height
+ const scale=Math.max(c.width/w,c.height/h)*zoom.value/100
+ const dx=Math.max(0,(w*scale-c.width)/2),dy=Math.max(0,(h*scale-c.height)/2)
+ x=Math.min(dx,Math.max(-dx,x));y=Math.min(dy,Math.max(-dy,y))
+ g.fillStyle='#261e35';g.fillRect(0,0,c.width,c.height)
+ g.save();g.translate(c.width/2+x,c.height/2+y);g.rotate(angle*Math.PI/2)
+ g.scale(scale,scale);g.drawImage(photo,-photo.width/2,-photo.height/2);g.restore()
+ }
+ function refresh(){
+ $('#edgeLabel').hidden=!!src||!!photo||!coverURL(b.cover)
+ $('#photoTools').hidden=!photo
+ sample.replaceChildren()
+ if(photo){sample.append(c);paint();guide.textContent='Húzd a képet a megfelelő helyre. A kivágást helyben tárolom, és belekerül a biztonsági mentésbe is.'}
+ else{
+ sample.className='volume binding'
+ sample.innerHTML=binding({...b,spine:src,edge:edge.value})
+ guide.textContent=src?'Saját gerincfotó.':b.cover?'A csúszkával kiválaszthatod, melyik részt használjam a borítóról.':'Ehhez a könyvhöz még nincs borító. Saját fotót is választhatsz.'
+ }
+ }
+ edge.oninput=()=>sample.style.setProperty('--pos',edge.value+'%')
+ edge.oninput();zoom.oninput=paint
+ $('#rotate').onclick=()=>{angle++;x=y=0;paint()}
+ $('#auto').onclick=()=>{load++;photo=null;src='';edge.value=0;edge.oninput();keep.disabled=false;refresh()}
+ $('#upload').onclick=()=>pic.click()
+ pic.onchange=async()=>{
+ const file=pic.files[0];if(!file)return
+ const token=++load,url=URL.createObjectURL(file),img=new Image()
+ keep.disabled=true
+ try{
+ img.src=url;await img.decode()
+ if(token!==load)return
+ photo=img;angle=x=y=0;zoom.value=100;refresh()
+ }catch{if(token===load)guide.textContent='A kép nem nyitható meg. Próbálj JPG vagy PNG képet.'}
+ finally{URL.revokeObjectURL(url);pic.value='';if(token===load)keep.disabled=false}
+ }
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY,x,y]}
+ c.onpointermove=e=>{if(!drag)return;x=drag[2]+(e.clientX-drag[0])*c.width/c.clientWidth;y=drag[3]+(e.clientY-drag[1])*c.height/c.clientHeight;paint()}
+ c.onlostpointercapture=()=>drag=null
+ keep.onclick=()=>{
+ const spine=photo?validSpine(c.toDataURL('image/jpeg',.84)):src
+ if(photo&&!spine){guide.textContent='A kivágás túl nagy. Válassz másik fotót.';return}
+ if(save(books.map(v=>v.id===b.id?{...v,front:false,spine,edge:Number(edge.value)}:v),'Gerinc elmentve',3))focusPiece(pieces().findIndex(p=>p.book?.id===b.id))
+ }
+ refresh()
+}
+function binding(b){
+ const photo=validSpine(b.spine)
+ if(photo)return '<img class="actual" alt="" src="'+photo+'">'
+ return image(b)+'<span>'+escapeHTML(b.title)+'</span>'
+}
+
 function drawRoom(){
  const box=$('.case')
  if(!box||view!==3)return
@@ -371,10 +508,11 @@ function drawRoom(){
  btn.className='ornament';btn.innerHTML=icon(type);btn.setAttribute('aria-label',decorations[type][0]+' mozgatása')
  btn.onclick=()=>moveDecor(i)
  }else{
- btn.className='volume'+(b.front?' face':'')
+ btn.className='volume'+(b.front?' face':' binding')
+ btn.style.setProperty('--pos',(Number(b.edge)||0)+'%')
  btn.style.setProperty('--cloth',palette[hash%palette.length])
- btn.style.height=((compact?154:180)-(b.front?0:hash%25))+'px'
- btn.innerHTML='<span>'+escapeHTML(b.title)+'</span>'+(b.front?image(b):'')
+ btn.style.height=((compact?154:180)-(b.front||b.spine?0:hash%18))+'px'
+ btn.innerHTML=b.front?'<span>'+escapeHTML(b.title)+'</span>'+image(b):binding(b)
  btn.title=b.title+' · '+b.rating+' ★'
  btn.setAttribute('aria-label',b.title+(b.front?' – Gerinc mutatása':' – Borító mutatása'))
  btn.setAttribute('aria-pressed',String(!!b.front))
@@ -401,6 +539,7 @@ function render(){
  $('#summary').textContent=books.length?pending.length+' könyv vár rád · '+rated.length+' értékelve'+(rated.length?' · '+(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toLocaleString('hu',{maximumFractionDigits:1})+' ★ átlag':''):'Melyik könyvvel kezdjük a polcodat?'
  $('nav').innerHTML=['Összes','Függőben','Értékelt','Polcom'].map((t,i)=>'<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+(i===3?'':' <b>'+[books,pending,rated][i].length+'</b>')+'</button>').join('')
  $('nav').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{view=i;render()})
+ $('#spines').hidden=view!==3||!rated.length;$('#spines').onclick=spineMenu
  $('#grid').classList.toggle('room',view===3)
  $('#sort').classList.toggle('decorate',view===3)
  if(view===3)return showRoom(rated.length)
@@ -489,7 +628,9 @@ function edit(b){
  const pose=document.createElement('button')
  pose.className='full';pose.textContent=b.front?'Gerinc mutatása a polcon':'Borító mutatása a polcon'
  pose.onclick=()=>save(books.map(x=>x.id===b.id?{...x,front:!x.front}:x),'Polc frissítve',3)
- $('#review').after(pose)
+ const spineBtn=document.createElement('button')
+ spineBtn.className='full';spineBtn.textContent='Gerinc beállítása';spineBtn.onclick=()=>spineEditor(b)
+ $('#review').after(pose,spineBtn)
  }
  $('#review').onclick=()=>rate(b)
  $('#change').onclick=()=>lookup(b.title,b,true)
@@ -659,7 +800,7 @@ $('#manage').onclick=()=>{
  const rows=Array.isArray(data)?data:data.books
  const restored=rows.map(b=>{
  if(typeof b.title!=='string'||!Number.isInteger(b.rating)||b.rating<0||b.rating>5)throw Error()
- return {front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
+ return {spine:validSpine(b.spine),edge:Math.min(100,Math.max(0,Number(b.edge)||0)),front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
  })
  if(restored.length)append(restored)
  if(!decor.length&&validDecor(data.decor).length&&putDecor(validDecor(data.decor))){dialog.close();render()}
