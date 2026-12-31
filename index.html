@@ -275,6 +275,37 @@ article>button:nth-of-type(2){width:100%;margin-top:auto;color:var(--gold);min-h
 #addBoard{border:1px dashed #ebb88577;color:var(--gold);min-height:50px}
 @media(max-width:620px){.shelfActions button{font-size:13px;padding:8px 5px}.meter i{font-size:15px}.boardActions button{font-size:13px}}
 @media(max-width:350px){.scoreline .stars button{width:15px;font-size:26px}.shelfActions button{font-size:12px}}
+body.reviewing>header,body.reviewing>main{display:none}
+#reviewPage{width:min(520px,100%);margin:auto;padding:calc(16px + env(safe-area-inset-top)) 16px 0}
+#reviewPage h2{font-size:29px;overflow-wrap:anywhere;margin:16px 0 6px}
+#reviewPage p{font-size:14px;overflow-wrap:anywhere}
+#reviewPage .back{min-height:44px;color:var(--gold)}
+.modeSwitch{display:flex;gap:6px;margin:18px 0 12px}
+.modeSwitch button{flex:1;padding:10px 4px;min-height:48px;font-size:14px}
+.modeSwitch button[aria-pressed=true]{background:#ffdaa022;color:var(--gold);border-color:#ffdaa0aa}
+#reviewPage .judgement{padding:10px 0;border-bottom:1px solid var(--line)}
+#reviewPage .judgement:first-child{padding:14px 12px;background:#28213a;border-radius:16px;border:1px solid #ffffff20;margin:14px 0}
+.scoreHeader{display:flex;align-items:center;justify-content:space-between;font-weight:600;gap:6px}
+.scoreHeader select{color:var(--gold);font-size:16px;min-height:44px;padding:8px 10px;background:#181526;width:105px}
+.tapStars{display:flex;justify-content:center;gap:3px;margin-top:3px}
+.tapStars button{flex:1;position:relative;min-height:48px;max-width:70px;padding:0;border:0;background:transparent;transform:none;touch-action:manipulation}
+.tapStars svg{width:37px;height:37px;stroke:none;pointer-events:none}
+.tapStars button:active{background:#ffdaa01a}
+#reviewPage details{margin:8px 0 14px;border-bottom:1px solid var(--line)}
+#reviewPage summary{padding:16px 0;cursor:pointer;color:var(--gold)}
+#reviewPage textarea{resize:vertical;min-height:90px}
+#reviewPage textarea::placeholder{color:#bab2c9}
+.reviewFoot{position:sticky;bottom:0;background:#100f20;padding:8px 0 calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 12px #100f20}
+#reviewPage #commit{position:static;min-height:50px;margin:0}
+#reviewPage #reviewError{color:#ffb5a9;padding-bottom:8px}
+#reviewPage #reviewError:empty{display:none}
+article .dnfAction{font-size:13px;width:100%;margin-top:7px;min-height:44px;padding:6px 2px;color:#e3c9f8}
+#grid article .rateAction{white-space:normal;line-height:1.2}
+@media(max-width:620px){
+ nav{gap:4px}nav button{font-size:clamp(11px,3.35vw,15px);gap:2px;letter-spacing:-.3px}
+ nav button b{display:none}nav button.on b{display:inline}
+}
+@media(max-width:360px){nav button.on b{display:none}.modeSwitch button{font-size:13px}}
 </style>
 <header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
 <div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Új könyv</button></div></header>
@@ -506,7 +537,7 @@ function spineMenu(){
  }
 }
 function ensureShelf(b){
- if(!shelfBooks().some(v=>v.id===b.id))selected=b.rating?'':shelves.find(s=>s.ids.includes(b.id))?.id||''
+ if(!shelfBooks().some(v=>v.id===b.id))selected=finished(b)?'':shelves.find(s=>s.ids.includes(b.id))?.id||''
 }
 function spineEditor(b){
  show('Gerinc beállítása','<p>'+escapeHTML(b.title)+'</p><div class="cropper"><div id="sample"></div><div class="adjust"><label id="edgeLabel">Borítórészlet<input id="edge" type="range" min="0" max="100"></label><div id="photoTools" hidden><label>Nagyítás<input type="range" id="zoom" min="100" max="500" value="100"></label><button id="rotate" class="full">↻ Forgatás</button></div><button id="upload" class="full">Gerincfotó választása</button><input id="pic" type="file" accept="image/*" hidden><button id="auto" class="full">Alaphelyzet</button></div></div><p id="guide"></p><button id="keep" class="primary full">Mentés a polcra</button>')
@@ -672,7 +703,7 @@ function drawRoom(){
  btn.style.setProperty('--cloth',palette[hash%palette.length])
  btn.style.height=((compact?154:180)-(b.front||b.spine?0:hash%18))+'px'
  btn.innerHTML=b.front?'<span>'+escapeHTML(b.title)+'</span>'+image(b):binding(b)
- btn.title=b.title+' · '+(b.rating?huScore(b.rating)+' ★':'Függőben')
+ btn.title=b.title+' · '+(b.dnf?'DNF':b.rating?huScore(b.rating)+' ★':'Függőben')
  btn.setAttribute('aria-label',b.title+(b.front?' – Gerinc mutatása':' – Borító mutatása'))
  btn.setAttribute('aria-pressed',String(!!b.front))
  btn.onclick=()=>flipBook(b,i)
@@ -714,7 +745,7 @@ function storeShelves(next){
  return true
 }
 function shelfBooks(s=currentShelf()){
- if(!s)return books.filter(b=>b.rating).reverse()
+ if(!s)return books.filter(finished).reverse()
  const map=new Map(books.map(b=>[b.id,b]))
  return s.ids.map(id=>map.get(id)).filter(Boolean)
 }
@@ -818,7 +849,7 @@ function showRoom(){
  $('#addBoard').onclick=addBoard
  if(s)$('#dropShelf').onclick=()=>deleteShelf(s)
  $('#sTitle').textContent=(s?.name||'Minden kiolvasott')+' · '+n
- $('.shelfHint').textContent=s?(n?'A könyveket koppintással fordíthatod meg. A Szerkesztésben változtathatsz a sorrenden.':'A Szerkesztés gombbal választhatsz könyveket a polcra.'):'Itt minden értékelt könyved automatikusan megjelenik. Saját válogatáshoz hozz létre új polcot.'
+ $('.shelfHint').textContent=s?(n?'A könyveket koppintással fordíthatod meg. A Szerkesztésben változtathatsz a sorrenden.':'A Szerkesztés gombbal választhatsz könyveket a polcra.'):'Itt minden kiolvasott és értékelt könyved automatikusan megjelenik. Saját válogatáshoz hozz létre új polcot.'
  drawRoom()
 }
 function restoreShelves(data,rows){
@@ -839,21 +870,21 @@ function restoreShelves(data,rows){
 }
 
 function render(){
- let rated=books.filter(b=>b.rating),pending=books.filter(b=>!b.rating),list=[books,pending,rated,rated][view].slice()
- $('#summary').textContent=books.length?pending.length+' könyv vár rád · '+rated.length+' értékelve'+(rated.length?' · '+(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toLocaleString('hu',{maximumFractionDigits:1})+' ★ átlag':''):'Melyik könyvvel kezdjük a polcodat?'
- $('nav').innerHTML=['Összes','Függőben','Értékelt','Polcaim'].map((t,i)=>'<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+(i===3?'':' <b>'+[books,pending,rated][i].length+'</b>')+'</button>').join('')
- $('nav').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{view=i;render()})
+ let rated=books.filter(finished),pending=books.filter(b=>!b.rating&&!b.dnf),stopped=books.filter(b=>b.dnf),list=[books,pending,rated,rated,stopped][view].slice()
+ $('#summary').textContent=books.length?pending.length+' könyv vár rád · '+rated.length+' értékelve'+(stopped.length?' · '+stopped.length+' DNF':'')+(rated.length?' · '+(rated.reduce((s,b)=>s+b.rating,0)/rated.length).toLocaleString('hu',{maximumFractionDigits:1})+' ★ átlag':''):'Melyik könyvvel kezdjük a polcodat?'
+ $('nav').innerHTML=['Összes','Függőben','Értékelt','DNF','Polcaim'].map((t,j)=>{const i=[0,1,2,4,3][j];return '<button aria-pressed="'+(view===i)+'" class="'+(view===i?'on':'')+'">'+t+(i===3?'':' <b>'+[books,pending,rated,rated,stopped][i].length+'</b>')+'</button>'}).join('')
+ $('nav').querySelectorAll('button').forEach((el,i)=>el.onclick=()=>{view=[0,1,2,4,3][i];render()})
  $('#spines').hidden=view!==3||!rated.length;$('#spines').onclick=spineMenu
  $('#grid').classList.toggle('room',view===3)
  $('#sort').classList.toggle('decorate',view===3)
  $('#sort').hidden=view!==3&&list.length<2
  if(view===3)return showRoom()
- $('#heading').textContent=['Könyveim','Függőben','Értékelt könyvek'][view]
+ $('#heading').textContent=['Könyveim','Függőben','Értékelt könyvek','','Nem fejeztem be'][view]
  $('#sort').textContent=['↓ Legújabb','↓ Cím A–Z','↓ Értékelés'][order]
  $('#sort').onclick=()=>{order=(order+1)%3;render()}
  if(order===1)list.sort((a,b)=>a.title.localeCompare(b.title,'hu'))
  else if(order===2)list.sort((a,b)=>b.rating-a.rating)
- $('#grid').innerHTML=list.length?'':'<p style="grid-column:1/-1">'+(view===2?'Ha kiolvastál és értékeltél egy könyvet, itt találod majd.':'Most nincs függőben lévő könyved.')+'</p>'
+ $('#grid').innerHTML=list.length?'':'<p style="grid-column:1/-1">'+(view===4?'Ide kerülnek a félbehagyott könyvek. Véleményt csillagok nélkül is írhatsz.':view===2?'Ha kiolvastál és értékeltél egy könyvet, itt találod majd.':'Most nincs függőben lévő könyved.')+'</p>'
  if(!view&&!books.length){
  $('#grid').innerHTML='<div class="empty"><h3>Még üres a könyvtárad</h3><p>Keress rá az első könyvedre, vagy illessz be egyszerre több címet.</p><button id="emptyImport">＋ Lista hozzáadása</button></div>'
  $('#emptyImport').onclick=()=>$('#manage').click()
@@ -861,9 +892,16 @@ function render(){
  list.forEach((b,i)=>{
  let el=document.createElement('article')
  el.style.animationDelay=Math.min(i,8)*.055+'s'
- el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button>'+(b.rating?meter(b.rating):'✓ Kiolvastam')+'</button>'
+ el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button class="rateAction">'+(b.dnf?'Vélemény':b.rating?meter(b.rating):'★ Értékelés')+'</button>'
  el.firstChild.onclick=()=>edit(b)
  el.lastChild.onclick=()=>rate(b)
+ if(!finished(b)){
+ const opt=document.createElement('button')
+ opt.className='dnfAction'
+ opt.textContent=b.dnf?'Folytatom':'DNF · Nem fejeztem be'
+ opt.onclick=()=>b.dnf?resumeBook(b):rate(b,true)
+ el.append(opt)
+ }
  const tools=document.createElement('div')
  tools.className='bookTools'
  tools.innerHTML='<button>＋ Polcra</button><button class="danger" title="Könyv törlése"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></svg></button>'
@@ -883,7 +921,7 @@ function append(items){
  else alert('A listán szereplő könyvek már a polcodon vannak.')
  return
 }
- if(save([...fresh,...books],fresh.length+' könyv a polcra került',fresh.every(b=>!b.rating)?1:0)){query.value='';return fresh}
+ if(save([...fresh,...books],fresh.length+' könyv a polcra került',fresh.every(b=>!b.rating&&!b.dnf)?1:0)){query.value='';return fresh}
 }
 const criteria={overall:'Összbenyomás',story:'Történet',cast:'Szereplők',style:'Írásmód',pace:'Tempó',twist:'Csattanó',ending:'Befejezés'}
 function readScores(b){
@@ -902,51 +940,99 @@ function meter(n){
 }
 function breakdown(b){
  const scores=readScores(b)
- return b.rating?Object.entries(scores).map(([k,n])=>'<div class="scoreline">'+criteria[k]+meter(n)+'</div>').join(''):''
+ return Object.entries(scores).filter(([,n])=>n>0).map(([k,n])=>'<div class="scoreline">'+criteria[k]+meter(n)+'</div>').join('')
 }
-function rate(b){
- const scores=readScores(b)
- show(b.title,'<p>A csillag bal fele fél pont, a jobb fele egész. Az összbenyomás a könyv pontszáma. A többit újabb koppintással törölheted.</p><div id="criteria"></div><textarea aria-label="Jegyzet" maxlength="1600" placeholder="Mi maradt meg benned?">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
- const commit=$('#commit')
+function finished(b){return !b.dnf&&b.rating>0}
+function leaveReview(){
+ document.body.classList.remove('reviewing')
+ $('#reviewPage')?.remove()
+}
+function rate(b,dnf=!!b.dnf){
+ if(dialog.open)dialog.close()
+ leaveReview()
+ const before=window.scrollY,scores=b.draftScores&&!b.dnf&&!b.rating?{...b.draftScores}:readScores(b)
+ const page=document.createElement('section')
+ page.id='reviewPage'
+ page.innerHTML='<button class="bare back" type="button">← Vissza</button><h2 tabindex="-1">'+escapeHTML(b.title)+'</h2><p>'+escapeHTML(b.author)+'</p><div class="modeSwitch"><button>✓ Kiolvastam</button><button>Nem fejeztem be<br>(DNF)</button></div><p id="modeHint"></p><div id="overall"></div><details><summary>Részletes értékelés · 6 szempont</summary><div id="otherScores"></div></details><label for="reviewNote">Vélemény, jegyzet</label><textarea rows="3" maxlength="1600" id="reviewNote"></textarea><div class="reviewFoot"><p role="alert" id="reviewError"></p><button class="primary full" id="commit"></button></div>'
+ document.body.append(page)
+ document.body.classList.add('reviewing')
+ const note=$('#reviewNote'),commit=$('#commit'),error=$('#reviewError'),modes=page.querySelectorAll('.modeSwitch button')
+ note.value=b.note||''
+ const back=()=>{leaveReview();window.scrollTo(0,before)}
+ page.querySelector('.back').onclick=back
+ page.onkeydown=e=>{if(e.key==='Escape')back()}
+ function mode(value){
+ dnf=value
+ modes.forEach((el,i)=>el.setAttribute('aria-pressed',String(!!i===dnf)))
+ $('#modeHint').textContent=dnf?'Csillagok nélkül is elmentheted a véleményed. A DNF nem számít bele az átlagba.':'Válassz összpontszámot a listából vagy a csillagokra koppintva. Balra fél, jobbra egész pontot adhatsz.'
+ note.placeholder=dnf?'Miért hagytad abba? Hol tartottál?':'Mi maradt meg benned?'
+ commit.textContent=dnf?'Mentés DNF-ként':'Értékelés mentése'
+ error.textContent=''
+ }
+ modes[0].onclick=()=>mode(false);modes[1].onclick=()=>mode(true)
+ mode(dnf)
  for(const [k,label] of Object.entries(criteria)){
  const row=document.createElement('div')
- row.className='scoreline'
- row.innerHTML='<span>'+label+'<output></output></span><div class="stars" role="group" aria-label="'+label+'"></div>'
- const group=row.lastChild
- function paint(){
- const score=scores[k]||0
- row.querySelector('output').textContent=score?huScore(score)+' / 5':'–'
+ row.className='judgement'
+ row.innerHTML='<label class="scoreHeader">'+label+'<select aria-label="'+label+' pontszáma"></select></label><div class="tapStars" role="group" aria-label="'+label+'"></div>'
+ const group=row.lastChild,select=row.querySelector('select')
+ select.add(new Option('Nincs','0'))
+ for(let i=1;i<=10;i++)select.add(new Option(huScore(i/2)+' / 5',String(i/2)))
+ function paint(n){
+ scores[k]=n
+ select.value=String(n)
  Array.from(group.children).forEach((el,i)=>{
- el.classList.toggle('lit',i<score*2)
- el.setAttribute('aria-pressed',String(score*2===i+1))
+ const fraction=Math.min(1,Math.max(0,n-i)),id='fill-'+k+i
+ el.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="'+id+'"><stop offset="'+fraction+'" stop-color="#ffdaa0"/><stop offset="'+fraction+'" stop-color="#75688b"/></linearGradient></defs><path fill="url(#'+id+')" d="M12 1L15.3 8.2L23 9.2L17.3 14.6L18.8 22.4L12 18.6L5.2 22.4L6.7 14.6L1 9.2L8.7 8.2Z"/></svg>'
+ el.setAttribute('aria-pressed',String(n===i+1))
  })
- commit.disabled=!scores.overall
+ if(k==='overall')error.textContent=''
  }
- for(let n=.5;n<=5;n+=.5){
+ select.onchange=()=>paint(Number(select.value))
+ for(let i=1;i<=5;i++){
  const star=document.createElement('button')
- star.className='bare'
- star.setAttribute('aria-label',label+' '+huScore(n)+' csillag')
- star.onclick=()=>{scores[k]=k!=='overall'&&scores[k]===n?0:n;paint()}
+ star.type='button';star.setAttribute('aria-label',label+' '+i+' csillag')
+ star.onclick=e=>{
+ const rect=star.getBoundingClientRect()
+ paint(e.detail>0&&e.clientX<rect.left+rect.width/2-1?i-.5:i)
+ }
  group.append(star)
  }
- paint();$('#criteria').append(row)
+ paint(scores[k]||0)
+ $(k==='overall'?'#overall':'#otherScores').append(row)
  }
  commit.onclick=()=>{
  const {overall:score,...parts}=scores
- if(!score)return
- const updated={...books.find(x=>x.id===b.id),rating:score,scores:parts,note:$('textarea').value}
- const next=b.rating?books.map(x=>x.id===b.id?updated:x):[updated,...books.filter(x=>x.id!==b.id)]
- if(save(next,'Értékelés elmentve ★',view===3?3:2)&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+ if(!dnf&&!score){
+ error.textContent='A mentéshez válassz összbenyomást 0,5 és 5 között.'
+ $('#overall').scrollIntoView({block:'center'})
+ $('#overall select').focus({preventScroll:true})
+ return
+ }
+ const current=books.find(x=>x.id===b.id)
+ if(!current){error.textContent='Ez a könyv már nincs a könyvtárban.';return}
+ const updated={...current,draftScores:undefined,rating:score,scores:parts,note:note.value,dnf}
+ const next=(current.rating||current.dnf)?books.map(x=>x.id===b.id?updated:x):[updated,...books.filter(x=>x.id!==b.id)]
+ if(!save(next,dnf?'DNF elmentve':'Értékelés elmentve ★',dnf?4:2))return
+ leaveReview()
+ $('nav').scrollIntoView({block:'start'})
+ if(!dnf&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
  for(let i=0;i<32;i++){
  const s=document.createElement('span');s.textContent='✦';s.style='position:fixed;left:50%;top:52%;pointer-events:none;color:#ffd693;font-size:23px';document.body.append(s)
  let angle=i*2.4,r=80+Math.random()*340
  s.animate([{transform:'scale(.1)'},{transform:'translate('+Math.sin(angle)*r+'px,'+Math.cos(angle)*r+'px) rotate(190deg)',opacity:0}],{duration:900+Math.random()*500,easing:'ease-out'}).onfinish=()=>s.remove()
  }
  }
+ window.scrollTo(0,0)
+ page.querySelector('h2').focus({preventScroll:true})
+}
+function resumeBook(b){
+ const next=books.map(x=>x.id===b.id?{...x,dnf:false,rating:0,scores:{},draftScores:readScores(x)}:x)
+ save(next,'Visszakerült a függőben lévők közé',1)
 }
 function edit(b){
- show(b.title,'<p>'+escapeHTML(b.author)+'</p>'+breakdown(b)+'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(b.note)+'</p><button class="primary full" id="review">'+(b.rating?'Értékelés módosítása':'Kiolvastam')+'</button><button class="full" id="change">Borító keresése</button>'+(b.rating?'<button class="full" id="reset">Vissza a függőben lévők közé</button>':'')+'<button class="full" id="assignOne">Polcra helyezés</button><button class="danger full" id="remove">Könyv törlése</button>')
- if(b.rating||shelves.some(s=>s.ids.includes(b.id))){
+ show(b.title,'<p>'+escapeHTML(b.author)+'</p>'+breakdown(b)+'<p style="white-space:pre-wrap;overflow-wrap:anywhere">'+escapeHTML(b.note)+'</p><button class="primary full" id="review">'+(b.dnf?'DNF-vélemény szerkesztése':b.rating?'Értékelés módosítása':'Kiolvastam és értékelem')+'</button><button class="full" id="change">Borító keresése</button>'+(finished(b)?'<button class="full" id="reset">Vissza a függőben lévők közé</button>':'')+'<button class="full" id="assignOne">Polcra helyezés</button><button class="danger full" id="remove">Könyv törlése</button>')
+ if(finished(b)||shelves.some(s=>s.ids.includes(b.id))){
  const pose=document.createElement('button')
  pose.className='full';pose.textContent=b.front?'Gerinc mutatása a polcon':'Borító mutatása a polcon'
  pose.onclick=()=>{ensureShelf(b);save(books.map(x=>x.id===b.id?{...x,front:!x.front}:x),'Polc frissítve',3)}
@@ -955,8 +1041,13 @@ function edit(b){
  $('#review').after(pose,spineBtn)
  }
  $('#review').onclick=()=>rate(b)
+ const status=document.createElement('button')
+ status.className='full'
+ status.textContent=b.dnf?'Folytatom':'DNF · Nem fejeztem be'
+ status.onclick=()=>b.dnf?resumeBook(b):rate(b,true)
+ $('#review').after(status)
  $('#change').onclick=()=>lookup(b.title,b,true)
- if(b.rating)$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0,scores:{}}:x),'Visszakerült a listára',1)}
+ if(finished(b))$('#reset').onclick=()=>{if(confirm('Törlöd a csillagokat? A jegyzet megmarad.'))save(books.map(x=>x===b?{...b,rating:0,scores:{}}:x),'Visszakerült a listára',1)}
  $('#remove').onclick=()=>removeBook(b)
  $('#assignOne').onclick=()=>assignBook(b)
 }
@@ -1123,7 +1214,7 @@ $('#manage').onclick=()=>{
  const rows=Array.isArray(data)?data:data.books
  const restored=rows.map(b=>{
  if(typeof b.title!=='string'||!validScore(b.rating))throw Error()
- return {spine:validSpine(b.spine),edge:Math.min(100,Math.max(0,Number(b.edge)||0)),front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
+ return {dnf:b.dnf===true,draftScores:b.draftScores?readScores({rating:validScore(b.draftScores.overall)?b.draftScores.overall:0,scores:b.draftScores}):undefined,spine:validSpine(b.spine),edge:Math.min(100,Math.max(0,Number(b.edge)||0)),front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
  })
  if(restored.some(b=>!books.some(x=>norm(x.title)===norm(b.title)))&&!append(restored))return
  restoreShelves(data,rows)
