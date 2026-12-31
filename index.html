@@ -252,6 +252,29 @@ article>button:nth-of-type(2){width:100%;margin-top:auto;color:var(--gold);min-h
 .empty h3{font-size:24px;margin:6px 0 12px}
 .empty p{margin-bottom:20px}
 @media(max-width:620px){.shelfBar button,.shelfTitle button{padding:10px;font-size:13px}.shelfTitle h3{font-size:21px}.shelfFoot{bottom:-18px;padding-bottom:calc(18px + env(safe-area-inset-bottom))}.bookTools button:first-child{font-size:12px}.pickedItem button{min-width:40px}}
+.scoreline .stars{display:flex;gap:0;justify-content:center;flex:none}
+.scoreline .stars button{position:relative;overflow:hidden;border-radius:0;color:#786e8c;width:clamp(16px,5.25vw,21px);height:46px;font-size:30px;transform:none;text-shadow:none}
+.scoreline .stars button::before{content:"★";display:block;width:200%;position:absolute;left:0;text-align:center;line-height:46px}
+.scoreline .stars button:nth-child(even)::before{left:-100%}
+.scoreline .stars button.lit{color:var(--gold)}
+.scoreline .stars button:focus-visible{outline-offset:-2px}
+.scoreline output{display:block;color:var(--gold);font-size:13px;font-weight:500;line-height:1.2}
+.meter{display:inline-flex;align-items:center;color:var(--gold);white-space:nowrap;gap:1px}
+.meter i{font:normal 17px/1.2 Georgia,serif;color:#796e8d}
+.meter .filled{color:var(--gold)}
+.meter .half{background:linear-gradient(to right,var(--gold) 50%,#796e8d 50%);background-clip:text;-webkit-background-clip:text;color:transparent}
+.meter strong{font:600 13px system-ui;margin-left:5px}
+.shelfActions,.boardActions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}
+.shelfActions button,.boardActions button{flex:1;min-height:46px;font-size:14px;padding:9px}
+.shelfActions button:first-child{color:var(--gold)}
+.shelfTitle{margin:14px 0 4px}
+.boardLine{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.boardLine select{flex:none;padding:10px 6px;background:#312944;min-height:44px;font-size:16px}
+#rowList{max-height:42dvh;overflow-y:auto}
+#rowCount{color:var(--gold);margin:14px 0}
+#addBoard{border:1px dashed #ebb88577;color:var(--gold);min-height:50px}
+@media(max-width:620px){.shelfActions button{font-size:13px;padding:8px 5px}.meter i{font-size:15px}.boardActions button{font-size:13px}}
+@media(max-width:350px){.scoreline .stars button{width:15px;font-size:26px}.shelfActions button{font-size:12px}}
 </style>
 <header><div class="logo"><svg viewBox="0 0 40 40"><path d="M2 14Q13 13 20 21Q27 13 38 14V33Q28 31 20 37Q12 31 2 33ZM20 21V36M20 2Q21 9 27 10Q21 11 20 17Q19 11 13 10Q19 9 20 2" /></svg>Stella</div>
 <div class="actions"><button id="manage" aria-label="Listák és mentés"><svg viewBox="0 0 24 24"><path d="M4 3v18M9 3v18M14 4l6 16"/></svg><span>Listák és mentés</span></button><button class="primary" id="add">＋ Új könyv</button></div></header>
@@ -412,7 +435,7 @@ const decorGroups={'Zöldek':['grass','round','succulent','ivy','plant'],'Virág
 
 const decorKey='stella.decor.v1'
 function validDecor(arr){
- return Array.isArray(arr)?arr.filter(d=>d&&typeof d.type==='string'&&Object.hasOwn(decorations,d.type)&&Number.isSafeInteger(d.pos)&&d.pos>=0).map(d=>({type:d.type,pos:d.pos})):[]
+ return Array.isArray(arr)?arr.filter(d=>d&&typeof d.type==='string'&&Object.hasOwn(decorations,d.type)&&Number.isSafeInteger(d.pos)&&d.pos>=0).map(d=>({type:d.type,pos:d.pos,row:Number.isSafeInteger(d.row)&&d.row>0?d.row:0})):[]
 }
 function loadDecor(){try{return validDecor(JSON.parse(localStorage.getItem(decorKey)))}catch{return []}}
 let decor=loadDecor()
@@ -426,11 +449,11 @@ function putDecor(next){
 function pieces(){
  const items=shelfBooks().map(book=>({book}))
  const ornaments=currentShelf()?.decor||decor
- ornaments.forEach(d=>items.splice(Math.min(d.pos,items.length),0,{type:d.type}))
+ ornaments.forEach(d=>items.splice(Math.min(d.pos,items.length),0,{type:d.type,row:d.row||0}))
  return items
 }
 function arrange(items){
- if(!putDecor(items.flatMap((p,pos)=>p.type?[{type:p.type,pos}]:[])))return
+ if(!putDecor(items.flatMap((p,pos)=>p.type?[{type:p.type,pos,row:p.row||0}]:[])))return
  dialog.close();drawRoom()
 }
 let activeGroup='Zöldek'
@@ -462,7 +485,7 @@ function moveDecor(index){
  })
  $('#take').onclick=()=>{items.splice(index,1);arrange(items)}
 }
-function focusPiece(i){const el=$('.case').querySelectorAll('button')[i];el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
+function focusPiece(i){const el=$('.case').querySelector('[data-piece="'+i+'"]');el?.focus({preventScroll:true});el?.scrollIntoView({block:'nearest'})}
 function flipBook(b,i){
  const next=books.map(x=>x.id===b.id?{...x,front:!x.front}:x)
  try{localStorage.setItem(key,JSON.stringify(next))}catch{alert('Nem sikerült menteni a borító állását.');return}
@@ -545,23 +568,101 @@ function binding(b){
  return image(b)+'<span>'+escapeHTML(b.title)+'</span>'
 }
 
+// Csak a kézzel megadott sorokat rögzítjük. A többi elem a szabad helyekre kerül.
+const boardKey='stella.boards.v1'
+function validBoardPlan(plan,mapping){
+ const count=Number.isSafeInteger(plan?.count)&&plan.count>0?Math.min(plan.count,1000):2
+ const rows={}
+ for(const [id,n] of Object.entries(plan?.rows||{})){
+ const key=mapping?mapping.get(id):id
+ if(key&&Number.isInteger(n)&&n>=1&&n<=count)rows[key]=n
+ }
+ return {count,rows}
+}
+function loadPlan(){try{return validBoardPlan(JSON.parse(localStorage.getItem(boardKey)))}catch{return validBoardPlan()}}
+let mainPlan=loadPlan()
+function planNow(){return currentShelf()?validBoardPlan(currentShelf().plan):mainPlan}
+function savePlan(plan,ornaments){
+ const s=currentShelf()
+ if(s)return storeShelves(shelves.map(x=>x===s?{...s,plan,decor:ornaments||s.decor}:x))
+ try{
+ localStorage.setItem(boardKey,JSON.stringify(plan))
+ mainPlan=plan
+ return !ornaments||putDecor(ornaments)
+ }catch{alert('Nem sikerült menteni a sorokat.');return false}
+}
+function addBoard(){
+ const plan=planNow()
+ plan.count=$('.case').childElementCount+1
+ if(savePlan(plan)){
+ drawRoom()
+ $('.case').lastElementChild.scrollIntoView({block:'nearest'})
+ toast('Új polcléc hozzáadva')
+ }
+}
+function editBoards(){
+ const plan=planNow(),items=pieces()
+ let count=$('.case').childElementCount
+ const values=items.map(p=>p.book?plan.rows[p.book.id]||0:p.row||0)
+ show('Polclécek','<p>Válassz sort a könyveknek és a díszeknek. A számozás felülről indul. A túlcsorduló elemek a következő sorban kapnak helyet.</p><h3 id="rowCount"></h3><div class="boardActions"><button id="minusRow">− Utolsó léc</button><button id="plusRow">＋ Polcléc</button></div><div id="rowList"></div><button class="primary full" id="saveRows">Elrendezés mentése</button>')
+ function update(){
+ $('#rowCount').textContent=count+' polcléc'
+ $('#minusRow').disabled=count<=1
+ const list=$('#rowList');list.replaceChildren()
+ items.forEach((p,i)=>{
+ const el=document.createElement('label')
+ el.className='boardLine'
+ const label=p.book?p.book.title:decorations[p.type][0]
+ el.textContent=label
+ const select=document.createElement('select')
+ select.setAttribute('aria-label',label+' helye')
+ select.add(new Option('Automatikus','0'))
+ for(let k=1;k<=count;k++)select.add(new Option(k+'. sor',String(k)))
+ if(values[i]>count)values[i]=0
+ select.value=String(values[i])
+ select.onchange=()=>values[i]=Number(select.value)
+ el.append(select);list.append(el)
+ })
+ }
+ $('#minusRow').onclick=()=>{if(count>1){count--;update()}}
+ $('#plusRow').onclick=()=>{count++;update()}
+ $('#saveRows').onclick=()=>{
+ const rows={},ornaments=[]
+ items.forEach((p,i)=>{
+ if(p.book){if(values[i])rows[p.book.id]=values[i]}
+ else ornaments.push({type:p.type,pos:i,row:values[i]})
+ })
+ if(savePlan({count,rows},ornaments)){
+ dialog.close();drawRoom()
+ toast($('.case').childElementCount>count?'A könyvekhez további sorokra volt szükség.':'Elrendezés elmentve')
+ }
+ }
+ update()
+}
+function deleteShelf(s){
+ show('Polc törlése','<p class="long">Törlöd ezt a polcot a díszeivel együtt?</p><h3 class="long">'+escapeHTML(s.name)+'</h3><p>A könyveid, az értékeléseid és a többi polcod megmaradnak.</p><button class="full danger" id="deleteShelfYes">Igen, törlöm a polcot</button><button class="full" id="deleteShelfNo">Mégse</button>')
+ $('#deleteShelfNo').onclick=()=>dialog.close()
+ $('#deleteShelfYes').onclick=()=>{
+ if(storeShelves(shelves.filter(x=>x.id!==s.id))){changeShelf('');toast('Polc törölve')}
+ }
+}
+
 function drawRoom(){
  const box=$('.case')
  if(!box||view!==3)return
  const compact=matchMedia('(max-width:620px)').matches
  const room=box.clientWidth-(compact?26:40)
  box.replaceChildren()
- let row,left
- function addRow(){row=document.createElement('div');row.className='ledge';box.append(row);left=room}
- addRow()
+ const plan=planNow()
+ const ledges=Array.from({length:plan.count},()=>({left:room,children:[]}))
+ const entries=[]
  const items=pieces()
  const palette=['#285e67','#973e56','#745287','#bb6642','#385377','#67734c','#983f3d','#564075']
  items.forEach(({type,book:b},i)=>{
  const btn=document.createElement('button')
  const hash=b?[...b.title].reduce((n,c)=>(n*31+c.codePointAt(0))>>>0,7):0
  const width=type?Math.round(decorations[type][1]*(compact?.88:1)):b.front?(compact?101:120):(compact?40:46)
- if(width>left&&row.children.length)addRow()
- left-=width+3;btn.style.width=width+'px'
+ btn.dataset.piece=i;btn.style.width=width+'px'
  if(type){
  btn.className='ornament';btn.innerHTML=icon(type);btn.setAttribute('aria-label',decorations[type][0]+' mozgatása')
  btn.onclick=()=>moveDecor(i)
@@ -571,14 +672,28 @@ function drawRoom(){
  btn.style.setProperty('--cloth',palette[hash%palette.length])
  btn.style.height=((compact?154:180)-(b.front||b.spine?0:hash%18))+'px'
  btn.innerHTML=b.front?'<span>'+escapeHTML(b.title)+'</span>'+image(b):binding(b)
- btn.title=b.title+' · '+(b.rating?b.rating+' ★':'Függőben')
+ btn.title=b.title+' · '+(b.rating?huScore(b.rating)+' ★':'Függőben')
  btn.setAttribute('aria-label',b.title+(b.front?' – Gerinc mutatása':' – Borító mutatása'))
  btn.setAttribute('aria-pressed',String(!!b.front))
  btn.onclick=()=>flipBook(b,i)
  }
- row.append(btn)
+ const target=b?plan.rows[b.id]:items[i].row
+ entries.push({i,btn,width,target:target<=plan.count?target:0})
  })
- if(box.children.length===1)addRow()
+ let cursor=0
+ for(const entry of [...entries.filter(x=>x.target),...entries.filter(x=>!x.target)]){
+ let idx=entry.target?entry.target-1:cursor
+ while(ledges[idx]?.children.length&&ledges[idx].left<entry.width)idx++
+ if(!ledges[idx])ledges.push({left:room,children:[]})
+ ledges[idx].children.push(entry)
+ ledges[idx].left-=entry.width+3
+ if(!entry.target)cursor=idx
+ }
+ for(const level of ledges){
+ const row=document.createElement('div');row.className='ledge'
+ for(const entry of level.children.sort((a,b)=>a.i-b.i))row.append(entry.btn)
+ box.append(row)
+ }
 }
 let oldWidth=0
 new ResizeObserver(([entry])=>{
@@ -665,14 +780,12 @@ function editShelf(s,initial){
  if(!name||shelves.some(x=>x!==s&&norm(x.name)===norm(name))||norm(name)===norm('Minden kiolvasott')){
  field.setCustomValidity(name?'Ez a polcnév már foglalt.':'Adj nevet a polcnak.');field.reportValidity();return
  }
- const next={id:s?.id||crypto.randomUUID(),name,ids:picked,decor:s?.decor||[]}
+ const next={id:s?.id||crypto.randomUUID(),name,ids:picked,decor:s?.decor||[],plan:validBoardPlan(s?.plan)}
  if(storeShelves(s?shelves.map(x=>x===s?next:x):[...shelves,next])){
  changeShelf(next.id);toast('Polc elmentve')
  }
  }
- if(s)$('#forgetShelf').onclick=()=>{
- if(confirm('Törlöd a(z) „'+s.name+'” polcot és a díszeit? A könyvek és értékelések megmaradnak.')&&storeShelves(shelves.filter(x=>x!==s)))changeShelf('')
- }
+ if(s)$('#forgetShelf').onclick=()=>deleteShelf(s)
  refresh()
  if(!s)field.focus()
 }
@@ -695,12 +808,15 @@ function showRoom(){
  $('#heading').textContent='Polcaim'
  $('#spines').hidden=!n
  $('#sort').textContent='＋ Díszek';$('#sort').onclick=chooseDecor
- $('#grid').innerHTML='<div class="shelfBar"><select aria-label="Könyvespolc kiválasztása" id="shelfSelect"><option value="">Minden kiolvasott</option></select><button class="primary" id="newShelf">＋ Új polc</button></div><div class="shelfTitle"><h3 id="sTitle"></h3><button id="editShelf" '+(s?'':'hidden')+'>Szerkesztés</button></div><p class="shelfHint"></p><div class="case"></div>'
+ $('#grid').innerHTML='<div class="shelfBar"><select aria-label="Könyvespolc kiválasztása" id="shelfSelect"><option value="">Minden kiolvasott</option></select><button class="primary" id="newShelf">＋ Új polc</button></div><div class="shelfTitle"><h3 id="sTitle"></h3></div><div class="shelfActions"><button id="boards">Polclécek</button><button id="dropShelf" '+(s?'':'hidden')+' class="danger">Polc törlése</button><button id="editShelf" '+(s?'':'hidden')+'>Szerkesztés</button></div><p class="shelfHint"></p><div class="case"></div><button id="addBoard" class="full">＋ Polcléc</button>'
  for(const item of shelves)$('#shelfSelect').add(new Option(item.name,item.id))
  $('#shelfSelect').value=s?.id||''
  $('#shelfSelect').onchange=e=>changeShelf(e.target.value)
  $('#newShelf').onclick=()=>editShelf()
  $('#editShelf').onclick=()=>editShelf(s)
+ $('#boards').onclick=editBoards
+ $('#addBoard').onclick=addBoard
+ if(s)$('#dropShelf').onclick=()=>deleteShelf(s)
  $('#sTitle').textContent=(s?.name||'Minden kiolvasott')+' · '+n
  $('.shelfHint').textContent=s?(n?'A könyveket koppintással fordíthatod meg. A Szerkesztésben változtathatsz a sorrenden.':'A Szerkesztés gombbal választhatsz könyveket a polcra.'):'Itt minden értékelt könyved automatikusan megjelenik. Saját válogatáshoz hozz létre új polcot.'
  drawRoom()
@@ -709,10 +825,15 @@ function restoreShelves(data,rows){
  if(!Array.isArray(data.shelves))return
  const byTitle=new Map(books.map(b=>[norm(b.title),b.id]))
  const mapping=new Map(rows.map(b=>[b.id,byTitle.get(norm(b.title))]))
+ if(data.mainPlan&&!localStorage.getItem(boardKey)){
+ const before=selected;selected=''
+ savePlan(validBoardPlan(data.mainPlan,mapping));selected=before
+ dialog.close();render()
+ }
  const next=[...shelves]
  for(const s of data.shelves){
  if(typeof s?.name!=='string'||!s.name.trim()||!Array.isArray(s.ids)||next.some(x=>norm(x.name)===norm(s.name)))continue
- next.push({id:crypto.randomUUID(),name:s.name.trim(),ids:[...new Set(s.ids.map(id=>mapping.get(id)).filter(Boolean))],decor:validDecor(s.decor)})
+ next.push({id:crypto.randomUUID(),name:s.name.trim(),ids:[...new Set(s.ids.map(id=>mapping.get(id)).filter(Boolean))],decor:validDecor(s.decor),plan:validBoardPlan(s.plan,mapping)})
  }
  if(next.length!==shelves.length&&storeShelves(next)){dialog.close();render();toast('Polcok betöltve')}
 }
@@ -740,7 +861,7 @@ function render(){
  list.forEach((b,i)=>{
  let el=document.createElement('article')
  el.style.animationDelay=Math.min(i,8)*.055+'s'
- el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button>'+(b.rating?'★'.repeat(b.rating)+'☆'.repeat(5-b.rating):'✓ Kiolvastam')+'</button>'
+ el.innerHTML=cover(b,i)+'<h3>'+escapeHTML(b.title)+'</h3><p>'+escapeHTML(b.author)+'</p><button>'+(b.rating?meter(b.rating):'✓ Kiolvastam')+'</button>'
  el.firstChild.onclick=()=>edit(b)
  el.lastChild.onclick=()=>rate(b)
  const tools=document.createElement('div')
@@ -769,34 +890,42 @@ function readScores(b){
  const scores={overall:b.rating||0}
  for(const k of Object.keys(criteria)){
  const n=b.scores?.[k]
- if(k!=='overall'&&Number.isInteger(n)&&n>=1&&n<=5)scores[k]=n
+ if(k!=='overall'&&validScore(n)&&n>0)scores[k]=n
  }
  return scores
 }
+function validScore(n){return Number.isInteger(n*2)&&typeof n==='number'&&n>=0&&n<=5}
+function huScore(n){return String(n).replace('.',',')}
+function meter(n){
+ const stars=Array.from({length:5},(_,i)=>'<i aria-hidden="true" class="'+(n>=i+1?'filled':n===i+.5?'half':'')+'">★</i>').join('')
+ return '<span class="meter" aria-label="'+huScore(n)+' csillag">'+stars+'<strong>'+huScore(n)+'</strong></span>'
+}
 function breakdown(b){
  const scores=readScores(b)
- return b.rating?Object.entries(scores).map(([k,n])=>'<div class="scoreline">'+criteria[k]+'<div class="details">'+'★'.repeat(n)+'<span>'+'☆'.repeat(5-n)+'</span></div></div>').join(''):''
+ return b.rating?Object.entries(scores).map(([k,n])=>'<div class="scoreline">'+criteria[k]+meter(n)+'</div>').join(''):''
 }
 function rate(b){
  const scores=readScores(b)
- show(b.title,'<p>Az összbenyomás lesz a könyv pontszáma. A többi választható, újabb koppintással törölhető.</p><div id="criteria"></div><textarea aria-label="Jegyzet" maxlength="1600" placeholder="Mi maradt meg benned?">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
+ show(b.title,'<p>A csillag bal fele fél pont, a jobb fele egész. Az összbenyomás a könyv pontszáma. A többit újabb koppintással törölheted.</p><div id="criteria"></div><textarea aria-label="Jegyzet" maxlength="1600" placeholder="Mi maradt meg benned?">'+escapeHTML(b.note)+'</textarea><button class="primary full" id="commit">Értékelés mentése</button>')
  const commit=$('#commit')
  for(const [k,label] of Object.entries(criteria)){
  const row=document.createElement('div')
  row.className='scoreline'
- row.innerHTML='<span>'+label+'</span><div class="stars" role="group" aria-label="'+label+'"></div>'
+ row.innerHTML='<span>'+label+'<output></output></span><div class="stars" role="group" aria-label="'+label+'"></div>'
  const group=row.lastChild
  function paint(){
+ const score=scores[k]||0
+ row.querySelector('output').textContent=score?huScore(score)+' / 5':'–'
  Array.from(group.children).forEach((el,i)=>{
- el.classList.toggle('lit',i<scores[k])
- el.setAttribute('aria-pressed',String(scores[k]===i+1))
+ el.classList.toggle('lit',i<score*2)
+ el.setAttribute('aria-pressed',String(score*2===i+1))
  })
  commit.disabled=!scores.overall
  }
- for(let n=1;n<=5;n++){
+ for(let n=.5;n<=5;n+=.5){
  const star=document.createElement('button')
- star.className='bare';star.textContent='★'
- star.setAttribute('aria-label',label+' '+n+' csillag')
+ star.className='bare'
+ star.setAttribute('aria-label',label+' '+huScore(n)+' csillag')
  star.onclick=()=>{scores[k]=k!=='overall'&&scores[k]===n?0:n;paint()}
  group.append(star)
  }
@@ -983,7 +1112,7 @@ $('#manage').onclick=()=>{
  let added=append(items);if(added)fillCovers(added)
  }
  $('#download').onclick=()=>{
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,decor,shelves},null,2)],{type:'application/json'}));a.download='stella-polca.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({books,decor,shelves,mainPlan},null,2)],{type:'application/json'}));a.download='stella-polca.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
  }
  const file=$('input[type=file]')
  $('#restore').onclick=()=>file.click()
@@ -993,7 +1122,7 @@ $('#manage').onclick=()=>{
  let data=JSON.parse(await file.files[0].text())
  const rows=Array.isArray(data)?data:data.books
  const restored=rows.map(b=>{
- if(typeof b.title!=='string'||!Number.isInteger(b.rating)||b.rating<0||b.rating>5)throw Error()
+ if(typeof b.title!=='string'||!validScore(b.rating))throw Error()
  return {spine:validSpine(b.spine),edge:Math.min(100,Math.max(0,Number(b.edge)||0)),front:b.front===true,scores:readScores(b),title:b.title,author:String(b.author||''),note:String(b.note||''),rating:b.rating,cover:coverURL(b.cover)?b.cover:''}
  })
  if(restored.some(b=>!books.some(x=>norm(x.title)===norm(b.title)))&&!append(restored))return
@@ -1006,7 +1135,7 @@ function restoreMainDecor(arr){
  const id=selected;selected=''
  const ok=putDecor(validDecor(arr));selected=id;return ok
 }
-window.addEventListener('storage',e=>{if(e.key===shelvesKey){shelves=loadShelves();dialog.close();render()}if(e.key===decorKey){decor=loadDecor();dialog.close();drawRoom()}if(e.key===key){books=JSON.parse(e.newValue||'[]');dialog.close();render()}})
+window.addEventListener('storage',e=>{if(e.key===boardKey){mainPlan=loadPlan();dialog.close();drawRoom()}if(e.key===shelvesKey){shelves=loadShelves();dialog.close();render()}if(e.key===decorKey){decor=loadDecor();dialog.close();drawRoom()}if(e.key===key){books=JSON.parse(e.newValue||'[]');dialog.close();render()}})
 render()
 </script>
 </html>
